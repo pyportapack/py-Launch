@@ -243,6 +243,10 @@ Alla creazione del progetto `WithBin` vale `true` se hai usato `--with-bin`;
 nota; partendo dal progetto va indicata con `--bin`. `--no-bin` crea uno zip
 senza programma anche se `WithBin=true`.
 
+`Platform` (`win64`, predefinito, o `win32`) è l'architettura del programma e
+finisce nel nome dello zip, come nei pacchetti wPP: per un programma a 32 bit
+scrivi `Platform=win32` e ottieni `py-<Nome>_<versione>_win32_rev<N>.zip`.
+
 **Usa `--with-bin` solo se la licenza permette di ridistribuire il programma.**
 
 | Programma | Licenza | `--with-bin` |

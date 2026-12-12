@@ -49,6 +49,8 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(cb.zip_name(info, False), 'py-VideoLAN_3.0.21_win64_rev16_launcher.zip')
         info['soft_version'] = ''
         self.assertEqual(cb.zip_name(info, True), 'py-VideoLAN_win64_rev16.zip')
+        info['platform'] = 'win32'
+        self.assertEqual(cb.zip_name(info, True), 'py-VideoLAN_win32_rev16.zip')
 
     def test_version_file(self):
         text = cb.version_file_text({'name': 'py-Zen', 'revision': '13'})
