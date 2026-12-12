@@ -77,6 +77,9 @@ DRAFT_OPTIONS = [
 
 
 BUILD_INI = 'build.ini'
+# Platform in [Build]: architettura del programma, scritta nel nome dello zip
+# come nei pacchetti wPP (X-VideoLAN_3.0.21_win32_rev16.zip)
+PLATFORMS = ('win64', 'win32')
 BUILD_INI_TEXT = """\
 ; Impostazioni di build_custom.bat per questo progetto (non distribuite)
 [Build]
@@ -86,6 +89,8 @@ WithBin={with_bin}
 ; true: icona e splash sono liberi e vanno anche nello zip dei sorgenti.
 ; false (per esempio loghi registrati): esclusi dai sorgenti.
 FreeGraphics=false
+; win64 (predefinito) o win32: architettura del programma, nel nome dello zip.
+Platform=win64
 ; true: il programma non e' nel pacchetto, lo scarica build_app al primo
 ; avvio secondo la ricetta [Download] qui sotto. Lo zip include
 ; Lib\\<Nome>\\build_app.exe e build_app.ini (vedi [FirstRunOperations]).
@@ -321,6 +326,10 @@ def read_project(project):
     flag = lambda k: pl.IniRead(build_ini, 'Build', k, 'false').strip().lower() == 'true'  # noqa: E731
     info['with_bin'] = flag('WithBin')
     info['free_graphics'] = flag('FreeGraphics')
+    platform = pl.IniRead(build_ini, 'Build', 'Platform', 'win64').strip().lower() or 'win64'
+    if platform not in PLATFORMS:
+        raise BuildError('Platform=%s in "%s": valori ammessi %s.' % (platform, build_ini, ', '.join(PLATFORMS)))
+    info['platform'] = platform
     old = [k for k in OLD_TOOL_FLAGS if flag(k)]
     if old:
         raise BuildError('%s in "%s" non e\' piu\' supportato da py-Launch %s: usa Download=true '
@@ -498,7 +507,7 @@ def zip_name(info, with_bin):
     parts = [info['name']]
     if info['soft_version']:
         parts.append(info['soft_version'])
-    parts += ['win64', 'rev' + info['revision']]
+    parts += [info.get('platform') or 'win64', 'rev' + info['revision']]
     if not with_bin:
         parts.append('launcher')
     return '_'.join(parts) + '.zip'

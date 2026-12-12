@@ -1,5 +1,11 @@
 # Changelog
 
+## Non rilasciato
+
+- build_custom: chiave `Platform` in `[Build]` di `build.ini` (`win64`,
+  predefinita, o `win32`), scritta nel nome dello zip come nei pacchetti wPP:
+  i programmi a 32 bit danno `py-<Nome>_<versione>_win32_rev<N>.zip`.
+
 ## 1.3.1 (2026-12-11)
 
 - build_custom: opzione `--no-source`, che non crea lo zip dei sorgenti. I
