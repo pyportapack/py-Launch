@@ -29,7 +29,44 @@ def quiet(fn, *a, **k):
         return fn(*a, **k)
 
 
+def fake_pe(machine, clr_flags=None):
+    """Intestazione PE minima: macchina e, se indicati, i flag .NET (COR20)."""
+    import struct
+    data = bytearray(0x400)
+    data[:2] = b'MZ'
+    pe = 0x80
+    struct.pack_into('<I', data, 0x3c, pe)
+    data[pe:pe + 4] = b'PE\0\0'
+    opt_size = 0xe0
+    struct.pack_into('<HH', data, pe + 4, machine, 1)
+    struct.pack_into('<H', data, pe + 20, opt_size)
+    opt = pe + 24
+    struct.pack_into('<H', data, opt, 0x10b)
+    sec = opt + opt_size
+    struct.pack_into('<IIII', data, sec + 8, 0x1000, 0x1000, 0x200, 0x200)
+    if clr_flags is not None:
+        struct.pack_into('<II', data, opt + 96 + 14 * 8, 0x1000, 0x48)
+        struct.pack_into('<I', data, 0x200 + 16, clr_flags)
+    return bytes(data)
+
+
 class TestHelpers(unittest.TestCase):
+    def test_exe_platform(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        cases = {'x64': (fake_pe(0x8664), 'win64'),
+                 'x86': (fake_pe(0x14c), 'win32'),
+                 'anycpu': (fake_pe(0x14c, 0x1), 'win64'),
+                 'x86net': (fake_pe(0x14c, 0x3), 'win32'),
+                 'prefer32': (fake_pe(0x14c, 0x20001), 'win32'),
+                 'notpe': (b'MZ finto', None)}
+        for name, (data, expected) in cases.items():
+            path = os.path.join(d, name + '.exe')
+            write(path, data)
+            self.assertEqual(cb.exe_platform(path), expected, name)
+        self.assertEqual(cb.exe_platform(sys.executable), 'win64')
+        self.assertIsNone(cb.exe_platform(os.path.join(d, 'manca.exe')))
+
     def test_clean_version(self):
         self.assertEqual(cb.clean_version('3.0.21.0'), '3.0.21')
         self.assertEqual(cb.clean_version('1, 8, 1, 0'), '1.8.1')
@@ -120,6 +157,22 @@ class TestProject(unittest.TestCase):
         build_ini = os.path.join(proj, 'build.ini')
         self.assertEqual(pl.IniRead(build_ini, 'Build', 'WithBin', ''), 'false')
         self.assertEqual(pl.IniRead(build_ini, 'Build', 'FreeGraphics', ''), 'false')
+        self.assertEqual(pl.IniRead(build_ini, 'Build', 'Platform', ''), 'win64')  # python.exe
+
+    def test_platform_from_32bit_program(self):
+        write(self.exe, fake_pe(0x14c))
+        self.assertEqual(self.build(self.exe), 0)
+        build_ini = os.path.join(self.projects, 'py-TestApp', 'build.ini')
+        self.assertEqual(pl.IniRead(build_ini, 'Build', 'Platform', ''), 'win32')
+        self.assertIn('_win32_', os.path.basename(self.dist_zip()))
+
+    def test_platform_mismatch_stops_the_build(self):
+        self.build(self.exe)
+        build_ini = os.path.join(self.projects, 'py-TestApp', 'build.ini')
+        pl.IniWrite(build_ini, 'Build', 'Platform', 'win32')
+        self.clear_out()
+        self.assertEqual(self.build(self.exe), 1)
+        self.assertEqual(self.zips(False), [])
 
     def test_existing_project_untouched(self):
         self.build(self.exe)
@@ -144,6 +197,28 @@ class TestProject(unittest.TestCase):
         release = zipfile.ZipFile(z).read('ReadMe/release.txt').decode('utf-8-sig')
         self.assertIn('Bin\\TestApp\\', release)
         self.assertIn('Bin\\TestApp\\sub\\app.exe', release)  # percorso esatto dell'exe
+
+    def test_lib_next_to_bin(self):
+        lib = os.path.join(self.d, 'Root', 'Lib', 'TestApp', 'dll')
+        os.makedirs(lib)
+        write(os.path.join(lib, 'mfc100.dll'), b'dll')
+        self.assertEqual(self.build(self.exe, '--with-bin'), 0)
+        names = zipfile.ZipFile(self.dist_zip()).namelist()
+        self.assertIn('Lib/TestApp/dll/mfc100.dll', names)
+        self.assertIn('Bin/TestApp/sub/app.exe', names)
+        self.assertNotIn('Bin/TestApp/dll/mfc100.dll', names)
+        self.clear_out()
+        self.assertEqual(self.build(self.exe, '--no-bin'), 0)  # senza Bin niente Lib
+        self.assertFalse([n for n in zipfile.ZipFile(self.dist_zip()).namelist() if n.startswith('Lib/')])
+
+    def test_lib_option(self):
+        other = os.path.join(self.d, 'altrove')
+        os.makedirs(os.path.join(other, 'languages'))
+        write(os.path.join(other, 'languages', 'italian.dic'), b'x')
+        self.assertEqual(self.build(self.exe, '--with-bin', '--lib', other), 0)
+        self.assertIn('Lib/TestApp/languages/italian.dic', zipfile.ZipFile(self.dist_zip()).namelist())
+        self.clear_out()
+        self.assertEqual(self.build(self.exe, '--with-bin', '--lib', os.path.join(self.d, 'manca')), 1)
 
     def test_exe_in_bin(self):
         info = {'app': 'Chrome', 'path_to_exe': r'$Bin$\$AppName$\Application\chrome.exe'}
