@@ -1,4 +1,4 @@
-# py-Launch 1.3.1
+# py-Launch 1.4
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
@@ -25,17 +25,19 @@ launchers are built with py-Launch, a Python clone of X-Launcher 1.5.4;
 py-PortaPack Menu, a Python clone of the winPenPack menu, gathers and starts
 them; py-MultiPack starts several side-by-side suites together.*
 
+Sito / *Site*: https://pyportapack.github.io/
+
 > py-Launch e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
 > menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
 > [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
 > Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
-> ufficiali di winPenPack. Codice scritto con l'assistenza di un'IA (Claude) e
+> ufficiali di winPenPack. Di Daniele Lolli (UncleDan) feat. Claude Code,
 > verificato con test automatici.
 >
 > *py-Launch and py-PortaPack are independent Python clones of X-Launcher and
 > of the winPenPack menu (winPenPack Net Menu), based on the work of the
-> winPenPack project. They are not official winPenPack products. Code written
-> with the help of an AI (Claude) and checked with automated tests.*
+> winPenPack project. They are not official winPenPack products. By Daniele
+> Lolli (UncleDan) feat. Claude Code, checked with automated tests.*
 
 ---
 
@@ -184,6 +186,12 @@ Cosa fa il BAT:
   `rosso_D`.
   Le varianti `<colore>_<lettera>_pieno` hanno invece lo sfondo pieno del
   colore, con angoli arrotondati, e la chiavetta in grigio sbiadito.
+- Colori HTML (dalla 1.4): `giallo` `#FFFF00`, `magenta` `#FF00FF`, `ciano`
+  `#00FFFF`, `oro` `#FFD700`, `argento` `#C0C0C0` e `bronzo` `#CD7F32`, ognuno
+  con la variante `_pieno`.
+- `tools\make_icons.py nome "#RRGGBB"` crea una nuova variante colore (normale e
+  `_pieno`, `.svg` e `.ico`) da `verde_O` con la stessa regola delle altre
+  (serve Inkscape); `tools\make_icons.py --check` controlla le esistenti.
 
 ### Test
 

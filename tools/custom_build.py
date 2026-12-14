@@ -33,6 +33,9 @@ Opzioni:
                    py-Launch, se esiste, altrimenti launchers\\)
   --bin DIR        cartella del programma da mettere in Bin\\<AppName> nello zip
                    (con un eseguibile e' la sua cartella sotto Bin)
+  --lib DIR        cartella da mettere in Lib\\<AppName> nello zip (con
+                   --with-bin; predefinita Lib\\<AppName> accanto a Bin, se
+                   esiste): file che l'INI sposta al primo avvio, come wPP
   --with-bin       include il programma nello zip: SOLO se la licenza permette
                    di ridistribuirlo (open source, freeware ridistribuibile);
                    predefinito da WithBin in build.ini
@@ -51,6 +54,7 @@ import ctypes.wintypes as wt
 import datetime
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import zipfile
@@ -89,8 +93,10 @@ WithBin={with_bin}
 ; true: icona e splash sono liberi e vanno anche nello zip dei sorgenti.
 ; false (per esempio loghi registrati): esclusi dai sorgenti.
 FreeGraphics=false
-; win64 (predefinito) o win32: architettura del programma, nel nome dello zip.
-Platform=win64
+; win64 o win32: architettura del PROGRAMMA (non del launcher, sempre a 64
+; bit), nel nome dello zip. Un programma .NET AnyCPU conta come win64.
+; build_custom la ricava dall'exe e avvisa se non corrisponde.
+Platform={platform}
 ; true: il programma non e' nel pacchetto, lo scarica build_app al primo
 ; avvio secondo la ricetta [Download] qui sotto. Lo zip include
 ; Lib\\<Nome>\\build_app.exe e build_app.ini (vedi [FirstRunOperations]).
@@ -171,15 +177,86 @@ def clean_version(v):
     return '.'.join(str(int(p)) for p in parts)
 
 
+IMAGE_FILE_MACHINE = {0x14c: 'win32', 0x8664: 'win64', 0xaa64: 'win64'}
+COMIMAGE_FLAGS_ILONLY = 0x1
+COMIMAGE_FLAGS_32BITREQUIRED = 0x2
+COMIMAGE_FLAGS_32BITPREFERRED = 0x20000
+
+
+def exe_platform(path):
+    """'win64' o 'win32' secondo l'intestazione PE dell'exe; None se non si
+    riesce a leggerla. Un exe .NET "AnyCPU" (solo IL, senza 32BITREQUIRED o
+    32BITPREFERRED) gira a 64 bit su Windows a 64 bit: vale win64."""
+    try:
+        with open(path, 'rb') as f:
+            data = f.read(1 << 20)
+        if data[:2] != b'MZ':
+            return None
+        pe = struct.unpack_from('<I', data, 0x3c)[0]
+        if data[pe:pe + 4] != b'PE\0\0':
+            return None
+        machine, sections = struct.unpack_from('<HH', data, pe + 4)
+        opt_size = struct.unpack_from('<H', data, pe + 20)[0]
+        platform = IMAGE_FILE_MACHINE.get(machine)
+        if platform != 'win32':
+            return platform
+        opt = pe + 24
+        magic = struct.unpack_from('<H', data, opt)[0]
+        dirs = opt + (96 if magic == 0x10b else 112)
+        clr_rva = struct.unpack_from('<I', data, dirs + 14 * 8)[0]
+        if not clr_rva:
+            return 'win32'
+        for i in range(sections):
+            sec = opt + opt_size + 40 * i
+            vsize, va, rsize, raw = struct.unpack_from('<IIII', data, sec + 8)
+            if va <= clr_rva < va + max(vsize, rsize):
+                flags = struct.unpack_from('<I', data, raw + clr_rva - va + 16)[0]
+                if flags & COMIMAGE_FLAGS_ILONLY and not flags & (
+                        COMIMAGE_FLAGS_32BITREQUIRED | COMIMAGE_FLAGS_32BITPREFERRED):
+                    return 'win64'
+                return 'win32'
+        return 'win32'
+    except (OSError, struct.error):
+        return None
+
+
+def program_exe(info, program_dir):
+    """L'exe del programma in program_dir secondo PathToExe, se e' un percorso
+    semplice ($Bin$\\$AppName$\\...), altrimenti ''."""
+    rel = exe_in_bin(info)
+    if not program_dir or not rel:
+        return ''
+    rel = rel.split('\\', 2)[2]
+    if '$' in rel or '%' in rel or '*' in rel:
+        return ''
+    path = os.path.join(program_dir, rel)
+    return path if os.path.isfile(path) else ''
+
+
+def check_platform(info, program_dir):
+    """Platform di build.ini contro i bit dell'exe del programma."""
+    exe = program_exe(info, program_dir)
+    found = exe_platform(exe) if exe else None
+    if found and found != info['platform']:
+        raise BuildError('Platform=%s in build.ini, ma "%s" e\' %s: correggere Platform '
+                         '(conta il programma, non il launcher).' % (info['platform'], exe, found))
+    return found
+
+
 # --- Progetto -----------------------------------------------------------------
 
 def find_bin_root(exe):
     """(cartella Bin, AppName, percorso relativo dell'exe) se l'exe sta in
-    ...\\Bin\\<AppName>\\..., altrimenti (None, None, None)."""
+    ...\\Bin\\<AppName>\\..., altrimenti (None, None, None).
+
+    Molti programmi hanno una loro cartella bin (OBS: Bin\\OBS\\bin\\64bit\\
+    obs64.exe): vale prima una cartella che si chiama esattamente Bin, come
+    nella suite; se non c'e', una cartella bin scritta in altro modo."""
     parts = os.path.abspath(exe).split(os.sep)
-    for i in range(len(parts) - 2, 0, -1):
-        if parts[i].lower() == 'bin' and i + 2 < len(parts):
-            return os.sep.join(parts[:i + 1]), parts[i + 1], os.sep.join(parts[i + 2:])
+    for exact in (True, False):
+        for i in range(len(parts) - 2, 0, -1):
+            if (parts[i] == 'Bin' if exact else parts[i].lower() == 'bin') and i + 2 < len(parts):
+                return os.sep.join(parts[:i + 1]), parts[i + 1], os.sep.join(parts[i + 2:])
     return None, None, None
 
 
@@ -266,7 +343,8 @@ def create_project(exe, projects, name=None, icon_index=1, today=None, with_bin=
     for key, val in DRAFT_OPTIONS:
         pl.IniWrite(ini, 'Options', key, val)
     with open(os.path.join(project, BUILD_INI), 'wb') as f:
-        text = BUILD_INI_TEXT.format(with_bin='true' if with_bin else 'false')
+        text = BUILD_INI_TEXT.format(with_bin='true' if with_bin else 'false',
+                                     platform=exe_platform(exe) or 'win64')
         f.write(text.replace('\n', '\r\n').encode('mbcs'))
     print('Progetto creato: "%s".' % project)
     return project, program_dir
@@ -439,6 +517,19 @@ def download_site(url):
 
 # --- Zip come gli X-Software di wPP --------------------------------------------
 
+def find_lib_dir(program_dir, app):
+    """Lib\\<App> accanto a Bin\\<App> (struttura wPP), se esiste: file del
+    programma che l'INI sposta al primo avvio ([FirstRunOperations])."""
+    if not program_dir:
+        return ''
+    root = os.path.dirname(os.path.dirname(os.path.abspath(program_dir)))
+    for name in (app, os.path.basename(os.path.abspath(program_dir))):
+        path = os.path.join(root, 'Lib', name)
+        if os.path.isdir(path):
+            return path
+    return ''
+
+
 def exe_in_bin(info):
     """Percorso dell'exe nel pacchetto (Bin\\<App>\\...), se PathToExe lo indica."""
     exe = info.get('path_to_exe', '')
@@ -513,7 +604,17 @@ def zip_name(info, with_bin):
     return '_'.join(parts) + '.zip'
 
 
-def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None):
+def add_tree(src, prefix, dirs, entries):
+    for base, subdirs, files in os.walk(src):
+        subdirs.sort()
+        rel = os.path.relpath(base, src).replace('\\', '/')
+        here = prefix + ('' if rel == '.' else rel + '/')
+        dirs.append(here)
+        for f in sorted(files):
+            entries.append((here + f, os.path.join(base, f)))
+
+
+def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None, lib_dir=''):
     app = info['app']
     entries = [(info['name'] + '.exe', exe), (info['name'] + '.ini', info['ini'])]
     dirs = ['User/%s/' % app, 'ReadMe/']
@@ -526,12 +627,10 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None):
     if with_bin:
         if not program_dir or not os.path.isdir(program_dir):
             raise BuildError('Per --with-bin serve la cartella del programma (--bin): "%s".' % program_dir)
-        for base, subdirs, files in os.walk(program_dir):
-            rel = os.path.relpath(base, program_dir).replace('\\', '/')
-            prefix = 'Bin/%s/' % app + ('' if rel == '.' else rel + '/')
-            dirs.append(prefix)
-            for f in files:
-                entries.append((prefix + f, os.path.join(base, f)))
+        add_tree(program_dir, 'Bin/%s/' % app, dirs, entries)
+        if lib_dir:  # come wPP: Lib\<App> spostato in Bin dall'INI al primo avvio
+            dirs.append('Lib/')
+            add_tree(lib_dir, 'Lib/%s/' % app, dirs, entries)
     else:
         dirs.append('Bin/%s/' % app)
         if not tool_exe:
@@ -657,6 +756,7 @@ def run(args):
     else:
         raise BuildError('Non trovato: "%s" (serve un eseguibile o una cartella progetto).' % args.target)
     info = read_project(project)
+    check_platform(info, program_dir)
 
     outdir = os.path.abspath(args.out or os.path.join(REPO, 'dist', 'custom'))
     os.makedirs(outdir, exist_ok=True)
@@ -674,7 +774,14 @@ def run(args):
             print('Avviso: [Group] License e\' vuota: verificare che la licenza permetta '
                   'di ridistribuire il programma.')
         tool = build_app_exe(not args.no_compile) if info['download'] and not with_bin else None
-        print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today, tool))
+        lib_dir = ''
+        if with_bin:
+            lib_dir = os.path.abspath(args.lib) if args.lib else find_lib_dir(program_dir, info['app'])
+            if args.lib and not os.path.isdir(lib_dir):
+                raise BuildError('Cartella --lib non trovata: "%s".' % lib_dir)
+            if lib_dir:
+                print('Lib: "%s" -> Lib\\%s\\' % (lib_dir, info['app']))
+        print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today, tool, lib_dir))
         if not args.no_source:
             print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
     return 0
@@ -688,6 +795,7 @@ def parse(argv):
     p.add_argument('--icon', type=int, default=1)
     p.add_argument('--projects')
     p.add_argument('--bin')
+    p.add_argument('--lib')
     b = p.add_mutually_exclusive_group()
     b.add_argument('--with-bin', action='store_true')
     b.add_argument('--no-bin', action='store_true')

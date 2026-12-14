@@ -125,14 +125,23 @@ Keys:
 | `Url` | address (required); `{Key}` is replaced with the value of any key of the section, even a made-up one (`Lang`, `Fpc`, …) |
 | `Signer` | expected Authenticode signer of the installer |
 | `Sha256` | expected SHA-256 hash of the downloaded file (at least one of `Signer` and `Sha256` is needed) |
-| `Extract` | `mozilla` (Mozilla installer, `/ExtractDir`, `core` folder), `inno` (Inno Setup installer, with [innoextract](https://constexpr.org/innoextract/), `app` folder), `zip` (if everything is in one folder, that folder is used), `exe` (single file, copied as `Exe`) |
+| `Extract` | `mozilla` (Mozilla installer, `/ExtractDir`, `core` folder), `inno` (Inno Setup installer, with [innoextract](https://constexpr.org/innoextract/), `app` folder), `zip` (if everything is in one folder, that folder is used), `7z` (7z archive, like `zip`, with 7-Zip), `innounp` (Inno Setup installer, 7.x too, with [innounp](https://github.com/jrathlev/InnoUnpacker-Windows-GUI): only the files of the chosen components, with their final names), `exe` (single file, copied as `Exe`) |
+| `Arch` | with `innounp`: `x64` (default), `x86` or `arm64`; skips the setup components whose `CheckArch` asks for another architecture |
+| `Components` | with `innounp`: setup components to take, separated by spaces (for example `gimpx64 depsx64 pyx64 loc\it`); default: the `full` type ones for `Arch` |
 | `SubDir` | folder to take inside the extracted files, instead of the default one |
 | `Exe` | program executable, relative to `Bin\<Name>\` (required) |
 | `DisableUpdates` | `true`: turns off automatic updates (Mozilla: `distribution\policies.json`) |
 
 For `Extract=inno`, `build_app` uses `innoextract.exe` if it finds it next to
 itself, otherwise it downloads release 1.9 from GitHub and checks its SHA-256
-hash: the package does not contain it.
+hash: the package does not contain it. `Extract=7z` works the same way with
+7-Zip 26.06's `7zr.exe` (or `--sevenzip <7zr.exe or 7z.exe>`), and
+`Extract=innounp` with `innounp.exe` 2.71.4, which reads installers up to Inno
+Setup 7.1.1 (or `--innounp <innounp.exe>`). innounp extracts every copy of the
+files, which have the same names for x86, x64 and ARM64, and rebuilds the setup
+script: `build_app` takes only the copies of the chosen components and renames
+them as the setup would install them (for example GIMP 3.2, built with Inno
+Setup 7.1.1, which innoextract 1.9 cannot read).
 
 In the program's INI:
 

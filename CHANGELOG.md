@@ -1,10 +1,34 @@
 # Changelog
 
-## Non rilasciato
+## 1.4 (2026-12-14)
 
-- build_custom: chiave `Platform` in `[Build]` di `build.ini` (`win64`,
-  predefinita, o `win32`), scritta nel nome dello zip come nei pacchetti wPP:
-  i programmi a 32 bit danno `py-<Nome>_<versione>_win32_rev<N>.zip`.
+- Etichetta dell'exe (FileDescription): `py-Launch - The Universal Python
+  Launcher!`. Crediti: Daniele Lolli (UncleDan) feat. Claude Code.
+- build_custom: chiave `Platform` in `[Build]` di `build.ini` (`win64` o
+  `win32`), scritta nel nome dello zip come nei pacchetti wPP: i programmi a 32
+  bit danno `py-<Nome>_<versione>_win32_rev<N>.zip`.
+- build_custom: `Platform` indica i bit del **programma**, non del launcher
+  (sempre a 64 bit). Un nuovo progetto la ricava dall'exe; un exe .NET AnyCPU
+  conta come win64. Se `build.ini` non corrisponde all'exe in `Bin` la build si
+  ferma con un errore.
+- build_custom: cartella `Lib\<Nome>` come in wPP. Se accanto a `Bin\<Nome>`
+  c'è `Lib\<Nome>` (oppure con `--lib DIR`), con il programma incluso finisce
+  nello zip in `Lib\<Nome>\`, da dove l'INI la sposta al primo avvio
+  (`[FirstRunOperations]`, per esempio le DLL di MagicMailMonitor e CamStudio).
+- build_custom: con i programmi che hanno una loro cartella `bin` (per
+  esempio OBS Studio, `Bin\OBS\bin\64bit\obs64.exe`) il progetto prendeva il
+  nome della cartella sbagliata (`py-64bit`) e un `PathToExe` errato: ora vale
+  prima la cartella che si chiama esattamente `Bin`, come nella suite.
+- build_app: `Extract=7z` per gli archivi 7z (per esempio Audacity 4.x), con
+  7zr.exe di 7-Zip 26.06 scaricato dalle release ufficiali e verificato con
+  l'hash, oppure indicato con `--sevenzip`.
+- build_app: `Extract=innounp` per gli installer Inno Setup fino alla 7.1.1
+  (per esempio GIMP 3.2), con innounp 2.71.4 scaricato dalle release ufficiali e
+  verificato con l'hash, oppure indicato con `--innounp`. Lo script ricostruito
+  dice quale copia dei file omonimi (x86, x64, ARM64) va presa: nuove chiavi
+  `Arch` (predefinita x64) e `Components`.
+- Icone: nuovi colori HTML `giallo`, `magenta`, `ciano`, `oro`, `argento` e
+  `bronzo`, normali e `_pieno`, creati con il nuovo `tools\make_icons.py`.
 
 ## 1.3.1 (2026-12-11)
 

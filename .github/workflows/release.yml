@@ -1,4 +1,4 @@
-# release.yml by Daniele Lolli (UncleDan) feat. Claude AI - py-Launch
+# release.yml by Daniele Lolli (UncleDan) feat. Claude Code - py-Launch
 # Derivato da un workflow release.yml 1.3 precedente.
 #
 # Crea una release GitHub con lancio manuale (Actions → Release → Run workflow).

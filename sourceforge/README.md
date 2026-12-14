@@ -25,17 +25,19 @@ launchers are built with py-Launch, a Python clone of X-Launcher 1.5.4;
 py-PortaPack Menu, a Python clone of the winPenPack menu, gathers and starts
 them; py-MultiPack starts several side-by-side suites together.*
 
+Sito / *Site*: https://pyportapack.github.io/
+
 > py-Launch e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
 > menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
 > [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
 > Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
-> ufficiali di winPenPack. Codice scritto con l'assistenza di un'IA (Claude) e
+> ufficiali di winPenPack. Di Daniele Lolli (UncleDan) feat. Claude Code,
 > verificato con test automatici.
 >
 > *py-Launch and py-PortaPack are independent Python clones of X-Launcher and
 > of the winPenPack menu (winPenPack Net Menu), based on the work of the
-> winPenPack project. They are not official winPenPack products. Code written
-> with the help of an AI (Claude) and checked with automated tests.*
+> winPenPack project. They are not official winPenPack products. By Daniele
+> Lolli (UncleDan) feat. Claude Code, checked with automated tests.*
 
 ---
 

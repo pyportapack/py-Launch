@@ -58,8 +58,8 @@ SOURCE_FILES = [
     'py_iconextract.py', 'build_iconextract.bat', 'version_info_iconextract.txt', 'build_app.py',
     'build_custom.bat', 'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
     'tests/test_pylaunch.py', 'tests/test_py_iconextract.py', 'tests/test_custom_build.py',
-    'tests/test_extract_mar.py', 'tests/test_build_app.py',
-    'tools/package_release.py',
+    'tests/test_extract_mar.py', 'tests/test_build_app.py', 'tests/fake_innounp.py',
+    'tools/package_release.py', 'tools/make_icons.py',
 ]
 SOURCE_DIRS = ['icon', 'alternative-icons']
 

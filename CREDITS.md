@@ -46,5 +46,4 @@ X-Launcher and winPenPack Menu icons.
 ## Clone Python / Python clone
 
 - py-Launch: https://github.com/pyportapack/py-Launch
-- Codice scritto con l'assistenza di Claude (Anthropic) / Code written with
-  the assistance of Claude (Anthropic).
+- Autore / Author: Daniele Lolli (UncleDan) feat. Claude Code

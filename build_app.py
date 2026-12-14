@@ -29,6 +29,14 @@ Chiavi:
   Extract         mozilla  installer Mozilla (/ExtractDir), cartella core
                   inno     installer Inno Setup (innoextract), cartella app
                   zip      archivio zip; se tutto sta in una cartella, quella
+                  7z       archivio 7z (7zr.exe di 7-Zip), come zip
+                  innounp  installer Inno Setup anche 7.x (innounp): solo i
+                           file dei componenti scelti, con i nomi finali
+  Arch            con Extract=innounp: x64 (predefinita), x86 o arm64; scarta
+                  i componenti con CheckArch di un'altra architettura
+  Components      con Extract=innounp: componenti da prendere, separati da
+                  spazi (per esempio gimpx64 depsx64 loc\\it); predefiniti
+                  quelli del tipo "full" per Arch
                   exe      file singolo, copiato come Exe
   SubDir          cartella da prendere dentro l'estrazione (al posto di quella
                   predefinita del modulo)
@@ -47,6 +55,8 @@ Opzioni:
   --url URL          scarica da questo indirizzo invece di quello della ricetta
   --installer FILE   usa un file gia' scaricato
   --innoextract EXE  usa questo innoextract.exe (Extract=inno)
+  --sevenzip EXE     usa questo 7zr.exe o 7z.exe (Extract=7z)
+  --innounp EXE      usa questo innounp.exe (Extract=innounp)
   --force            riscarica anche se la versione e' gia' presente
   --no-pause         in caso di errore non attende Invio
 
@@ -65,6 +75,7 @@ import ctypes
 import ctypes.wintypes as wt
 import hashlib
 import json
+import ntpath
 import os
 import re
 import shutil
@@ -84,6 +95,10 @@ MARKER = 'py-PortaPack_build_app.txt'
 OLD_MARKERS = ('py-PenPack_build_app.txt', 'py-PenPack_build_lazarus.txt')
 INNOEXTRACT_URL = 'https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9-windows.zip'
 INNOEXTRACT_SHA256 = '6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065'
+SEVENZIP_URL = 'https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe'
+SEVENZIP_SHA256 = 'e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc'
+INNOUNP_URL = 'https://github.com/jrathlev/InnoUnpacker-Windows-GUI/releases/download/ui_2_2_14/innounp-2.zip'
+INNOUNP_SHA256 = '078ddb005aa17e669f0b5545980bff92200f7401418174172dca0d75f9e5d8f0'
 REQUIRED = ('version', 'url', 'extract', 'exe')
 
 
@@ -393,12 +408,212 @@ def extract_zip(archive, workdir, recipe, opts):
             z.extractall(workdir)
     except zipfile.BadZipFile as e:
         raise BuildError(4, 'zip non valido: %s' % e)
+    return single_folder(workdir, recipe)
+
+
+def get_sevenzip(path, work):
+    """7zr.exe: quello indicato, quello accanto a build_app, oppure scaricato
+    dalle release ufficiali di 7-Zip e verificato con l'hash."""
+    if path:
+        if not os.path.isfile(path):
+            raise BuildError(1, '7-Zip non trovato: "%s"' % path)
+        return path
+    local = os.path.join(here(), '7zr.exe')
+    if os.path.isfile(local):
+        return local
+    exe = os.path.join(work, '7zr.exe')
+    download(SEVENZIP_URL, exe)
+    if sha256(exe) != SEVENZIP_SHA256:
+        raise BuildError(3, 'hash SHA-256 di 7zr.exe non valido: "%s"' % exe)
+    print('7zr.exe verificato (SHA-256).')
+    return exe
+
+
+def single_folder(workdir, recipe):
+    """SubDir, oppure l'unica cartella se il contenuto sta tutto li'."""
     if recipe.get('subdir'):
         return pick(workdir, recipe, '')
     items = os.listdir(workdir)
     if len(items) == 1 and os.path.isdir(os.path.join(workdir, items[0])):
         return os.path.join(workdir, items[0])
     return workdir
+
+
+def extract_7z(archive, workdir, recipe, opts):
+    """Archivio 7z (per esempio Audacity 4.x): 7-Zip (https://7-zip.org/,
+    licenza LGPL) estrae nella cartella di lavoro; come zip."""
+    tool = get_sevenzip(opts.get('sevenzip'), os.path.dirname(workdir))
+    print('Estraggo i file del programma...')
+    os.makedirs(workdir, exist_ok=True)
+    try:
+        listing = subprocess.run([tool, 'l', '-slt', '-ba', archive], capture_output=True, text=True,
+                                 encoding='utf-8', errors='replace')
+    except OSError as e:
+        raise BuildError(4, 'avvio di 7-Zip non riuscito: %s' % e)
+    for line in listing.stdout.splitlines():
+        if line.startswith('Path = '):
+            p = os.path.normpath(line[7:])
+            if os.path.isabs(p) or p.startswith('..'):
+                raise BuildError(4, 'percorso non valido nel 7z: "%s"' % line[7:])
+    code = subprocess.run([tool, 'x', '-y', '-bso0', '-bsp0', '-o' + workdir, archive]).returncode
+    if code != 0:
+        raise BuildError(4, 'estrazione non riuscita (codice %s)' % code)
+    return single_folder(workdir, recipe)
+
+
+def get_innounp(path, work):
+    """innounp.exe: quello indicato, quello accanto a build_app, oppure
+    scaricato da GitHub e verificato con l'hash."""
+    if path:
+        if not os.path.isfile(path):
+            raise BuildError(1, 'innounp non trovato: "%s"' % path)
+        return path
+    local = os.path.join(here(), 'innounp.exe')
+    if os.path.isfile(local):
+        return local
+    zpath = os.path.join(work, 'innounp.zip')
+    download(INNOUNP_URL, zpath)
+    if sha256(zpath) != INNOUNP_SHA256:
+        raise BuildError(3, 'hash SHA-256 di innounp non valido: "%s"' % zpath)
+    print('innounp verificato (SHA-256).')
+    out = os.path.join(work, 'innounp')
+    with zipfile.ZipFile(zpath) as z:
+        names = [n for n in z.namelist() if n.lower().endswith('innounp.exe')]
+        if not names:
+            raise BuildError(4, 'innounp.exe non trovato nello zip')
+        z.extract(names[0], out)
+    return os.path.join(out, *names[0].split('/'))
+
+
+def iss_entries(text, section):
+    """Righe di una sezione dello script Inno: dizionari {parametro: valore}
+    (nomi in minuscolo); le righe commentate sono saltate."""
+    out, inside = [], False
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith('['):
+            inside = line.lower() == '[%s]' % section.lower()
+            continue
+        if not inside or not line or line.startswith(';'):
+            continue
+        entry = {}
+        for m in re.finditer(r'(\w+):\s*("(?:[^"]|"")*"|[^;]*)', line):
+            val = m.group(2).strip()
+            if val.startswith('"') and val.endswith('"'):
+                val = val[1:-1].replace('""', '"')
+            entry[m.group(1).lower()] = val
+        out.append(entry)
+    return out
+
+
+def components_match(expr, chosen):
+    """Valuta un'espressione Components: (nomi, and, or, not, parentesi).
+    Un componente vale anche se e' scelto un suo padre o un suo figlio."""
+    tokens = re.findall(r'\(|\)|[^\s()]+', expr.lower())
+    pos = [0]
+
+    def selected(name):
+        return any(c == name or name.startswith(c + '\\') or c.startswith(name + '\\') for c in chosen)
+
+    def atom():
+        tok = tokens[pos[0]]
+        pos[0] += 1
+        if tok == 'not':
+            return not atom()
+        if tok == '(':
+            val = orexpr()
+            pos[0] += 1
+            return val
+        return selected(tok)
+
+    def andexpr():
+        val = atom()
+        while pos[0] < len(tokens) and tokens[pos[0]] == 'and':
+            pos[0] += 1
+            val = atom() and val
+        return val
+
+    def orexpr():
+        val = andexpr()
+        while pos[0] < len(tokens) and tokens[pos[0]] == 'or':
+            pos[0] += 1
+            val = andexpr() or val
+        return val
+
+    try:
+        return orexpr()
+    except IndexError:
+        raise BuildError(4, 'espressione Components non valida: "%s"' % expr)
+
+
+def chosen_components(script, recipe):
+    """Componenti da prendere: Components della ricetta, altrimenti quelli
+    del tipo "full" che non chiedono un'altra architettura."""
+    arch = recipe.get('arch', 'x64').strip().lower() or 'x64'
+    comps = iss_entries(script, 'Components')
+    names = {c.get('name', '').lower() for c in comps}
+    if recipe.get('components'):
+        chosen = recipe['components'].lower().replace(',', ' ').split()
+        unknown = [c for c in chosen if c not in names]
+        if unknown:
+            raise BuildError(1, 'componenti non presenti nel setup: %s (disponibili: %s)'
+                             % (', '.join(unknown), ', '.join(sorted(names))))
+        return chosen
+    chosen = []
+    for c in comps:
+        other = re.search(r"CheckArch\('(\w+)'\)", c.get('check', ''), re.I)
+        if 'full' in c.get('types', '').lower().split() and not (other and other.group(1).lower() != arch):
+            chosen.append(c['name'].lower())
+    return chosen
+
+
+def extract_innounp(installer, workdir, recipe, opts):
+    """Installer Inno Setup, anche 7.x: innounp (Inno Setup Unpacker,
+    https://github.com/jrathlev/InnoUnpacker-Windows-GUI) estrae tutte le copie
+    dei file (x86, x64, arm64 hanno nomi uguali: innounp le numera ,1 ,2...);
+    lo script ricostruito dice quale copia va dove e per quale componente."""
+    tool = get_innounp(opts.get('innounp'), os.path.dirname(workdir))
+    raw = workdir + '_raw'
+    print('Estraggo i file del programma (qualche minuto)...')
+    try:
+        code = subprocess.run([tool, '-x', '-a', '-m', '-b', '-q', '-y', '-h', '-o', '-d' + raw, installer],
+                              stdout=subprocess.DEVNULL).returncode
+    except OSError as e:
+        raise BuildError(4, 'avvio di innounp non riuscito: %s' % e)
+    script_path = os.path.join(raw, 'install_script.iss')
+    if code != 0 or not os.path.isfile(script_path):
+        raise BuildError(4, 'estrazione non riuscita (codice %s)' % code)
+    with open(script_path, 'rb') as f:
+        data = f.read()
+    script = data.decode('utf-8-sig', errors='replace')
+    chosen = chosen_components(script, recipe)
+    print('Componenti: %s' % ' '.join(chosen))
+    app_raw = os.path.join(raw, '{app}')
+    count = 0
+    for e in iss_entries(script, 'Files'):
+        src, dest = e.get('source', ''), e.get('destdir', '')
+        if not src.lower().startswith('{app}\\') or not dest.lower().startswith('{app}'):
+            continue
+        if e.get('components') and not components_match(e['components'], chosen):
+            continue
+        if e.get('check') or e.get('tasks') or e.get('languages'):
+            print('Avviso: salto "%s" (condizione %s)' % (src, e.get('check') or e.get('tasks') or e.get('languages')))
+            continue
+        rel_src = src[len('{app}\\'):]
+        name = e.get('destname') or re.sub(r',\d+(?=\.[^.\\]*$|$)', '', ntpath.basename(rel_src))
+        rel_dest = ntpath.join(dest[len('{app}'):].strip('\\'), name)
+        if os.path.isabs(os.path.normpath(rel_dest)) or os.path.normpath(rel_dest).startswith('..'):
+            raise BuildError(4, 'percorso non valido nel setup: "%s"' % rel_dest)
+        source = os.path.join(app_raw, rel_src)
+        if not os.path.isfile(source):
+            raise BuildError(4, 'file "%s" non trovato tra quelli estratti' % src)
+        target = os.path.join(workdir, rel_dest)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        os.replace(source, target)
+        count += 1
+    shutil.rmtree(raw, ignore_errors=True)
+    print('%d file del programma.' % count)
+    return pick(workdir, recipe, '')
 
 
 def extract_exe(path, workdir, recipe, opts):
@@ -409,7 +624,8 @@ def extract_exe(path, workdir, recipe, opts):
     return workdir
 
 
-EXTRACTORS = {'mozilla': extract_mozilla, 'inno': extract_inno, 'zip': extract_zip, 'exe': extract_exe}
+EXTRACTORS = {'mozilla': extract_mozilla, 'inno': extract_inno, 'zip': extract_zip, '7z': extract_7z, 'innounp': extract_innounp,
+              'exe': extract_exe}
 
 
 def pick(workdir, recipe, default):
@@ -504,7 +720,9 @@ def build(args):
             raise BuildError(1, 'file non trovato: "%s"' % src)
         verify(src, recipe)
         app = EXTRACTORS[recipe['extract'].lower()](src, os.path.join(work, 'x'), recipe,
-                                                    {'innoextract': args.innoextract})
+                                                    {'innoextract': args.innoextract,
+                                                     'sevenzip': args.sevenzip,
+                                                     'innounp': args.innounp})
         got = product_version(os.path.join(app, recipe['exe']))
         if got and got != recipe['version'] and recipe['extract'].lower() == 'mozilla':
             print('Avviso: il file contiene la versione %s, non la %s.' % (got, recipe['version']))
@@ -523,6 +741,8 @@ def parse(argv):
     p.add_argument('--url')
     p.add_argument('--installer')
     p.add_argument('--innoextract')
+    p.add_argument('--sevenzip')
+    p.add_argument('--innounp')
     p.add_argument('--force', action='store_true')
     p.add_argument('--no-pause', action='store_true')
     return p.parse_args(argv)

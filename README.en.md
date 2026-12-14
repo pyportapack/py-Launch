@@ -1,4 +1,4 @@
-# py-Launch 1.3.1
+# py-Launch 1.4
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
@@ -25,17 +25,19 @@ launchers are built with py-Launch, a Python clone of X-Launcher 1.5.4;
 py-PortaPack Menu, a Python clone of the winPenPack menu, gathers and starts
 them; py-MultiPack starts several side-by-side suites together.*
 
+Sito / *Site*: https://pyportapack.github.io/
+
 > py-Launch e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
 > menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
 > [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
 > Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
-> ufficiali di winPenPack. Codice scritto con l'assistenza di un'IA (Claude) e
+> ufficiali di winPenPack. Di Daniele Lolli (UncleDan) feat. Claude Code,
 > verificato con test automatici.
 >
 > *py-Launch and py-PortaPack are independent Python clones of X-Launcher and
 > of the winPenPack menu (winPenPack Net Menu), based on the work of the
-> winPenPack project. They are not official winPenPack products. Code written
-> with the help of an AI (Claude) and checked with automated tests.*
+> winPenPack project. They are not official winPenPack products. By Daniele
+> Lolli (UncleDan) feat. Claude Code, checked with automated tests.*
 
 ---
 
@@ -174,6 +176,12 @@ for example `build.bat verde_B`), each with its `.svg` and a 16–256 px `.ico`.
 Project colors: py-PortaPack `azzurro_py-PortaPack`, py-Launch `verde_O`,
 py-Software `arancio_B`, py-MultiPack `blu_S`, downloads `rosso_D`. The `<color>_<letter>_pieno` variants have a solid
 rounded-corner background in that color, with the drive in faded gray.
+HTML colors (since 1.4): `giallo` (yellow) `#FFFF00`, `magenta` `#FF00FF`,
+`ciano` (cyan) `#00FFFF`, `oro` (gold) `#FFD700`, `argento` (silver) `#C0C0C0`
+and `bronzo` (bronze) `#CD7F32`, each with its `_pieno` variant.
+`tools\make_icons.py name "#RRGGBB"` creates a new color variant (normal and
+`_pieno`, `.svg` and `.ico`) from `verde_O` with the same rule as the others
+(needs Inkscape); `tools\make_icons.py --check` checks the existing ones.
 
 The BAT:
 

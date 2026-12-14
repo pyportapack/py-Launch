@@ -17,3 +17,28 @@ alternative-icons/*
 # la chiavetta azzurra originale, icona di py-PortaPack
 !alternative-icons/azzurro_py-PortaPack.svg
 !alternative-icons/azzurro_py-PortaPack.ico
+# colori HTML (1.4): giallo, magenta, ciano, oro, argento, bronzo
+!alternative-icons/giallo.svg
+!alternative-icons/giallo.ico
+!alternative-icons/giallo_pieno.svg
+!alternative-icons/giallo_pieno.ico
+!alternative-icons/magenta.svg
+!alternative-icons/magenta.ico
+!alternative-icons/magenta_pieno.svg
+!alternative-icons/magenta_pieno.ico
+!alternative-icons/ciano.svg
+!alternative-icons/ciano.ico
+!alternative-icons/ciano_pieno.svg
+!alternative-icons/ciano_pieno.ico
+!alternative-icons/oro.svg
+!alternative-icons/oro.ico
+!alternative-icons/oro_pieno.svg
+!alternative-icons/oro_pieno.ico
+!alternative-icons/argento.svg
+!alternative-icons/argento.ico
+!alternative-icons/argento_pieno.svg
+!alternative-icons/argento_pieno.ico
+!alternative-icons/bronzo.svg
+!alternative-icons/bronzo.ico
+!alternative-icons/bronzo_pieno.svg
+!alternative-icons/bronzo_pieno.ico
