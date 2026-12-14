@@ -29,6 +29,7 @@ Chiavi:
   Extract         mozilla  installer Mozilla (/ExtractDir), cartella core
                   inno     installer Inno Setup (innoextract), cartella app
                   zip      archivio zip; se tutto sta in una cartella, quella
+                  7z       archivio 7z (7zr.exe di 7-Zip), come zip
                   exe      file singolo, copiato come Exe
   SubDir          cartella da prendere dentro l'estrazione (al posto di quella
                   predefinita del modulo)
@@ -47,6 +48,7 @@ Opzioni:
   --url URL          scarica da questo indirizzo invece di quello della ricetta
   --installer FILE   usa un file gia' scaricato
   --innoextract EXE  usa questo innoextract.exe (Extract=inno)
+  --sevenzip EXE     usa questo 7zr.exe o 7z.exe (Extract=7z)
   --force            riscarica anche se la versione e' gia' presente
   --no-pause         in caso di errore non attende Invio
 
@@ -84,6 +86,8 @@ MARKER = 'py-PortaPack_build_app.txt'
 OLD_MARKERS = ('py-PenPack_build_app.txt', 'py-PenPack_build_lazarus.txt')
 INNOEXTRACT_URL = 'https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9-windows.zip'
 INNOEXTRACT_SHA256 = '6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065'
+SEVENZIP_URL = 'https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe'
+SEVENZIP_SHA256 = 'e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc'
 REQUIRED = ('version', 'url', 'extract', 'exe')
 
 
@@ -393,12 +397,57 @@ def extract_zip(archive, workdir, recipe, opts):
             z.extractall(workdir)
     except zipfile.BadZipFile as e:
         raise BuildError(4, 'zip non valido: %s' % e)
+    return single_folder(workdir, recipe)
+
+
+def get_sevenzip(path, work):
+    """7zr.exe: quello indicato, quello accanto a build_app, oppure scaricato
+    dalle release ufficiali di 7-Zip e verificato con l'hash."""
+    if path:
+        if not os.path.isfile(path):
+            raise BuildError(1, '7-Zip non trovato: "%s"' % path)
+        return path
+    local = os.path.join(here(), '7zr.exe')
+    if os.path.isfile(local):
+        return local
+    exe = os.path.join(work, '7zr.exe')
+    download(SEVENZIP_URL, exe)
+    if sha256(exe) != SEVENZIP_SHA256:
+        raise BuildError(3, 'hash SHA-256 di 7zr.exe non valido: "%s"' % exe)
+    print('7zr.exe verificato (SHA-256).')
+    return exe
+
+
+def single_folder(workdir, recipe):
+    """SubDir, oppure l'unica cartella se il contenuto sta tutto li'."""
     if recipe.get('subdir'):
         return pick(workdir, recipe, '')
     items = os.listdir(workdir)
     if len(items) == 1 and os.path.isdir(os.path.join(workdir, items[0])):
         return os.path.join(workdir, items[0])
     return workdir
+
+
+def extract_7z(archive, workdir, recipe, opts):
+    """Archivio 7z (per esempio Audacity 4.x): 7-Zip (https://7-zip.org/,
+    licenza LGPL) estrae nella cartella di lavoro; come zip."""
+    tool = get_sevenzip(opts.get('sevenzip'), os.path.dirname(workdir))
+    print('Estraggo i file del programma...')
+    os.makedirs(workdir, exist_ok=True)
+    try:
+        listing = subprocess.run([tool, 'l', '-slt', '-ba', archive], capture_output=True, text=True,
+                                 encoding='utf-8', errors='replace')
+    except OSError as e:
+        raise BuildError(4, 'avvio di 7-Zip non riuscito: %s' % e)
+    for line in listing.stdout.splitlines():
+        if line.startswith('Path = '):
+            p = os.path.normpath(line[7:])
+            if os.path.isabs(p) or p.startswith('..'):
+                raise BuildError(4, 'percorso non valido nel 7z: "%s"' % line[7:])
+    code = subprocess.run([tool, 'x', '-y', '-bso0', '-bsp0', '-o' + workdir, archive]).returncode
+    if code != 0:
+        raise BuildError(4, 'estrazione non riuscita (codice %s)' % code)
+    return single_folder(workdir, recipe)
 
 
 def extract_exe(path, workdir, recipe, opts):
@@ -409,7 +458,7 @@ def extract_exe(path, workdir, recipe, opts):
     return workdir
 
 
-EXTRACTORS = {'mozilla': extract_mozilla, 'inno': extract_inno, 'zip': extract_zip, 'exe': extract_exe}
+EXTRACTORS = {'mozilla': extract_mozilla, 'inno': extract_inno, 'zip': extract_zip, '7z': extract_7z, 'exe': extract_exe}
 
 
 def pick(workdir, recipe, default):
@@ -504,7 +553,8 @@ def build(args):
             raise BuildError(1, 'file non trovato: "%s"' % src)
         verify(src, recipe)
         app = EXTRACTORS[recipe['extract'].lower()](src, os.path.join(work, 'x'), recipe,
-                                                    {'innoextract': args.innoextract})
+                                                    {'innoextract': args.innoextract,
+                                                     'sevenzip': args.sevenzip})
         got = product_version(os.path.join(app, recipe['exe']))
         if got and got != recipe['version'] and recipe['extract'].lower() == 'mozilla':
             print('Avviso: il file contiene la versione %s, non la %s.' % (got, recipe['version']))
@@ -523,6 +573,7 @@ def parse(argv):
     p.add_argument('--url')
     p.add_argument('--installer')
     p.add_argument('--innoextract')
+    p.add_argument('--sevenzip')
     p.add_argument('--force', action='store_true')
     p.add_argument('--no-pause', action='store_true')
     return p.parse_args(argv)

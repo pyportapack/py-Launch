@@ -55,6 +55,9 @@ def sha(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+SEVENZIP = os.path.join(os.environ.get('ProgramFiles', r'C:\Program Files'), '7-Zip', '7z.exe')
+
+
 class TestRecipe(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -162,6 +165,21 @@ class TestBuildApp(unittest.TestCase):
         z = self.make_zip({'../fuori.exe': 'x', 'app.exe': 'a'})
         self.assertEqual(self.run_app(self.zip_recipe(z), '--installer', z), 4)
         self.assertFalse(os.path.exists(self.dest))
+
+    @unittest.skipUnless(os.path.isfile(SEVENZIP), '7-Zip non installato')
+    def test_7z_single_folder(self):
+        src = os.path.join(self.d, 'src', 'App-1.0', 'bin')
+        os.makedirs(src)
+        write(os.path.join(src, 'app.exe'), 'a')
+        archive = os.path.join(self.d, 'app-1.0.7z')
+        import subprocess
+        subprocess.run([SEVENZIP, 'a', '-bso0', archive, os.path.join(self.d, 'src', 'App-1.0')], check=True)
+        recipe = ('[Download]\nVersion=1.0\nUrl=%s\nSha256=%s\nExtract=7z\nExe=bin\\app.exe\n'
+                  % (NO_URL, sha(archive)))
+        self.assertEqual(self.run_app(recipe, '--installer', archive, '--sevenzip', SEVENZIP), 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.dest, 'bin', 'app.exe')))
+        self.assertEqual(self.run_app(recipe, '--installer', archive, '--force',
+                                      '--sevenzip', os.path.join(self.d, 'manca.exe')), 1)
 
     def test_exe(self):
         src = os.path.join(self.d, 'tool.exe')

@@ -125,14 +125,15 @@ Keys:
 | `Url` | address (required); `{Key}` is replaced with the value of any key of the section, even a made-up one (`Lang`, `Fpc`, …) |
 | `Signer` | expected Authenticode signer of the installer |
 | `Sha256` | expected SHA-256 hash of the downloaded file (at least one of `Signer` and `Sha256` is needed) |
-| `Extract` | `mozilla` (Mozilla installer, `/ExtractDir`, `core` folder), `inno` (Inno Setup installer, with [innoextract](https://constexpr.org/innoextract/), `app` folder), `zip` (if everything is in one folder, that folder is used), `exe` (single file, copied as `Exe`) |
+| `Extract` | `mozilla` (Mozilla installer, `/ExtractDir`, `core` folder), `inno` (Inno Setup installer, with [innoextract](https://constexpr.org/innoextract/), `app` folder), `zip` (if everything is in one folder, that folder is used), `7z` (7z archive, like `zip`, with 7-Zip), `exe` (single file, copied as `Exe`) |
 | `SubDir` | folder to take inside the extracted files, instead of the default one |
 | `Exe` | program executable, relative to `Bin\<Name>\` (required) |
 | `DisableUpdates` | `true`: turns off automatic updates (Mozilla: `distribution\policies.json`) |
 
 For `Extract=inno`, `build_app` uses `innoextract.exe` if it finds it next to
 itself, otherwise it downloads release 1.9 from GitHub and checks its SHA-256
-hash: the package does not contain it.
+hash: the package does not contain it. `Extract=7z` works the same way with
+7-Zip 26.06's `7zr.exe` (or `--sevenzip <7zr.exe or 7z.exe>`).
 
 In the program's INI:
 

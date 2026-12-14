@@ -126,14 +126,15 @@ Chiavi:
 | `Url` | indirizzo (obbligatorio); `{Chiave}` è sostituito con il valore di una chiave qualsiasi della sezione, anche inventata (`Lang`, `Fpc`, …) |
 | `Signer` | firmatario Authenticode atteso dell'installer |
 | `Sha256` | hash SHA-256 atteso del file scaricato (serve almeno uno tra `Signer` e `Sha256`) |
-| `Extract` | `mozilla` (installer Mozilla, `/ExtractDir`, cartella `core`), `inno` (installer Inno Setup, con [innoextract](https://constexpr.org/innoextract/), cartella `app`), `zip` (se tutto sta in una cartella si prende quella), `exe` (file singolo, copiato come `Exe`) |
+| `Extract` | `mozilla` (installer Mozilla, `/ExtractDir`, cartella `core`), `inno` (installer Inno Setup, con [innoextract](https://constexpr.org/innoextract/), cartella `app`), `zip` (se tutto sta in una cartella si prende quella), `7z` (archivio 7z, come `zip`, con 7-Zip), `exe` (file singolo, copiato come `Exe`) |
 | `SubDir` | cartella da prendere dentro i file estratti, al posto di quella predefinita |
 | `Exe` | eseguibile del programma, relativo a `Bin\<Nome>\` (obbligatorio) |
 | `DisableUpdates` | `true`: disattiva gli aggiornamenti automatici (Mozilla: `distribution\policies.json`) |
 
 Per `Extract=inno`, `build_app` usa `innoextract.exe` se lo trova accanto a sé,
 altrimenti scarica la release 1.9 da GitHub e ne controlla l'hash SHA-256: il
-pacchetto non lo contiene.
+pacchetto non lo contiene. Per `Extract=7z` vale lo stesso con `7zr.exe` di
+7-Zip 26.06 (oppure `--sevenzip <7zr.exe o 7z.exe>`).
 
 Nell'INI del programma:
 
