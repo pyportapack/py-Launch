@@ -126,7 +126,9 @@ Chiavi:
 | `Url` | indirizzo (obbligatorio); `{Chiave}` è sostituito con il valore di una chiave qualsiasi della sezione, anche inventata (`Lang`, `Fpc`, …) |
 | `Signer` | firmatario Authenticode atteso dell'installer |
 | `Sha256` | hash SHA-256 atteso del file scaricato (serve almeno uno tra `Signer` e `Sha256`) |
-| `Extract` | `mozilla` (installer Mozilla, `/ExtractDir`, cartella `core`), `inno` (installer Inno Setup, con [innoextract](https://constexpr.org/innoextract/), cartella `app`), `zip` (se tutto sta in una cartella si prende quella), `7z` (archivio 7z, come `zip`, con 7-Zip), `exe` (file singolo, copiato come `Exe`) |
+| `Extract` | `mozilla` (installer Mozilla, `/ExtractDir`, cartella `core`), `inno` (installer Inno Setup, con [innoextract](https://constexpr.org/innoextract/), cartella `app`), `zip` (se tutto sta in una cartella si prende quella), `7z` (archivio 7z, come `zip`, con 7-Zip), `innounp` (installer Inno Setup anche 7.x, con [innounp](https://github.com/jrathlev/InnoUnpacker-Windows-GUI): solo i file dei componenti scelti, con i nomi finali), `exe` (file singolo, copiato come `Exe`) |
+| `Arch` | con `innounp`: `x64` (predefinita), `x86` o `arm64`; scarta i componenti del setup con `CheckArch` di un'altra architettura |
+| `Components` | con `innounp`: componenti del setup da prendere, separati da spazi (per esempio `gimpx64 depsx64 pyx64 loc\it`); predefiniti quelli del tipo `full` per `Arch` |
 | `SubDir` | cartella da prendere dentro i file estratti, al posto di quella predefinita |
 | `Exe` | eseguibile del programma, relativo a `Bin\<Nome>\` (obbligatorio) |
 | `DisableUpdates` | `true`: disattiva gli aggiornamenti automatici (Mozilla: `distribution\policies.json`) |
@@ -134,7 +136,13 @@ Chiavi:
 Per `Extract=inno`, `build_app` usa `innoextract.exe` se lo trova accanto a sé,
 altrimenti scarica la release 1.9 da GitHub e ne controlla l'hash SHA-256: il
 pacchetto non lo contiene. Per `Extract=7z` vale lo stesso con `7zr.exe` di
-7-Zip 26.06 (oppure `--sevenzip <7zr.exe o 7z.exe>`).
+7-Zip 26.06 (oppure `--sevenzip <7zr.exe o 7z.exe>`) e per `Extract=innounp`
+con `innounp.exe` 2.71.4, che legge gli installer fino a Inno Setup 7.1.1
+(oppure `--innounp <innounp.exe>`). innounp estrae tutte le copie dei file, che
+per x86, x64 e ARM64 hanno lo stesso nome, e ricostruisce lo script del setup:
+`build_app` prende solo le copie dei componenti scelti e le rinomina come le
+installerebbe il setup (per esempio GIMP 3.2, fatto con Inno Setup 7.1.1, che
+innoextract 1.9 non legge).
 
 Nell'INI del programma:
 

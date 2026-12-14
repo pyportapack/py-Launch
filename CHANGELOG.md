@@ -18,6 +18,11 @@
 - build_app: `Extract=7z` per gli archivi 7z (per esempio Audacity 4.x), con
   7zr.exe di 7-Zip 26.06 scaricato dalle release ufficiali e verificato con
   l'hash, oppure indicato con `--sevenzip`.
+- build_app: `Extract=innounp` per gli installer Inno Setup fino alla 7.1.1
+  (per esempio GIMP 3.2), con innounp 2.71.4 scaricato dalle release ufficiali e
+  verificato con l'hash, oppure indicato con `--innounp`. Lo script ricostruito
+  dice quale copia dei file omonimi (x86, x64, ARM64) va presa: nuove chiavi
+  `Arch` (predefinita x64) e `Components`.
 - Icone: nuovi colori HTML `giallo`, `magenta`, `ciano`, `oro`, `argento` e
   `bronzo`, normali e `_pieno`, creati con il nuovo `tools\make_icons.py`.
 

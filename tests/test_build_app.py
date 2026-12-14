@@ -181,6 +181,36 @@ class TestBuildApp(unittest.TestCase):
         self.assertEqual(self.run_app(recipe, '--installer', archive, '--force',
                                       '--sevenzip', os.path.join(self.d, 'manca.exe')), 1)
 
+    def test_innounp(self):
+        tool = os.path.join(self.d, 'innounp.bat')
+        write(tool, '@"%s" "%s" %%*\r\n' % (sys.executable, os.path.join(HERE, 'fake_innounp.py')))
+        setup = os.path.join(self.d, 'setup.exe')
+        write(setup, 'MZ')
+        recipe = ('[Download]\nVersion=1\nUrl=%s\nSha256=%s\nExtract=innounp\nExe=bin\\app.exe\n'
+                  % (NO_URL, sha(setup)))
+        self.assertEqual(self.run_app(recipe, '--installer', setup, '--innounp', tool), 0)
+        with open(os.path.join(self.dest, 'bin', 'app.exe')) as f:
+            self.assertEqual(f.read(), 'x64')  # la copia ,2 del componente x64
+        self.assertTrue(os.path.isfile(os.path.join(self.dest, 'share', 'it.mo')))
+        self.assertTrue(os.path.isfile(os.path.join(self.dest, 'share', 'de.mo')))
+        self.assertFalse(os.path.exists(os.path.join(self.dest, 'arm.dll')))
+        self.assertFalse(os.path.exists(os.path.join(self.dest, 'commentato')))
+        # Components espliciti: solo l'italiano
+        only_it = recipe + 'Components=appx64 loc\\it\n'
+        self.assertEqual(self.run_app(only_it, '--installer', setup, '--innounp', tool, '--force'), 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.dest, 'share', 'it.mo')))
+        self.assertFalse(os.path.exists(os.path.join(self.dest, 'share', 'de.mo')))
+        bad = recipe + 'Components=appx64 manca\n'
+        self.assertEqual(self.run_app(bad, '--installer', setup, '--innounp', tool, '--force'), 1)
+
+    def test_components_match(self):
+        self.assertTrue(ba.components_match('appX64 or appARM64', ['appx64']))
+        self.assertFalse(ba.components_match('appARM64', ['appx64']))
+        self.assertTrue(ba.components_match('loc', ['loc\\it']))
+        self.assertTrue(ba.components_match('loc\\it', ['loc']))
+        self.assertFalse(ba.components_match('loc\\de', ['loc\\it']))
+        self.assertTrue(ba.components_match('not (a and b)', ['a']))
+
     def test_exe(self):
         src = os.path.join(self.d, 'tool.exe')
         write(src, 'MZ')
