@@ -247,11 +247,16 @@ def check_platform(info, program_dir):
 
 def find_bin_root(exe):
     """(cartella Bin, AppName, percorso relativo dell'exe) se l'exe sta in
-    ...\\Bin\\<AppName>\\..., altrimenti (None, None, None)."""
+    ...\\Bin\\<AppName>\\..., altrimenti (None, None, None).
+
+    Molti programmi hanno una loro cartella bin (OBS: Bin\\OBS\\bin\\64bit\\
+    obs64.exe): vale prima una cartella che si chiama esattamente Bin, come
+    nella suite; se non c'e', una cartella bin scritta in altro modo."""
     parts = os.path.abspath(exe).split(os.sep)
-    for i in range(len(parts) - 2, 0, -1):
-        if parts[i].lower() == 'bin' and i + 2 < len(parts):
-            return os.sep.join(parts[:i + 1]), parts[i + 1], os.sep.join(parts[i + 2:])
+    for exact in (True, False):
+        for i in range(len(parts) - 2, 0, -1):
+            if (parts[i] == 'Bin' if exact else parts[i].lower() == 'bin') and i + 2 < len(parts):
+                return os.sep.join(parts[:i + 1]), parts[i + 1], os.sep.join(parts[i + 2:])
     return None, None, None
 
 

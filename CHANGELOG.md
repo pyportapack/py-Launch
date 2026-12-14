@@ -15,6 +15,10 @@
   c'è `Lib\<Nome>` (oppure con `--lib DIR`), con il programma incluso finisce
   nello zip in `Lib\<Nome>\`, da dove l'INI la sposta al primo avvio
   (`[FirstRunOperations]`, per esempio le DLL di MagicMailMonitor e CamStudio).
+- build_custom: con i programmi che hanno una loro cartella `bin` (per
+  esempio OBS Studio, `Bin\OBS\bin\64bit\obs64.exe`) il progetto prendeva il
+  nome della cartella sbagliata (`py-64bit`) e un `PathToExe` errato: ora vale
+  prima la cartella che si chiama esattamente `Bin`, come nella suite.
 - build_app: `Extract=7z` per gli archivi 7z (per esempio Audacity 4.x), con
   7zr.exe di 7-Zip 26.06 scaricato dalle release ufficiali e verificato con
   l'hash, oppure indicato con `--sevenzip`.

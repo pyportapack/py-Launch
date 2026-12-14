@@ -79,6 +79,11 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(cb.find_bin_root(r'C:\X\bin\App\sub\a.exe'), (r'C:\X\bin', 'App', r'sub\a.exe'))
         self.assertEqual(cb.find_bin_root(r'C:\Programmi\Zen\zen.exe'), (None, None, None))
         self.assertEqual(cb.find_bin_root(r'C:\X\Bin\zen.exe'), (None, None, None))
+        # programma con una sua cartella bin (OBS): vale la Bin della suite
+        self.assertEqual(cb.find_bin_root(r'C:\X\Bin\OBS\bin\64bit\obs64.exe'),
+                         (r'C:\X\Bin', 'OBS', r'bin\64bit\obs64.exe'))
+        self.assertEqual(cb.find_bin_root(r'C:\X\Bin\Gimp\bin\gimp-3.2.exe'),
+                         (r'C:\X\Bin', 'Gimp', r'bin\gimp-3.2.exe'))
 
     def test_zip_name(self):
         info = {'name': 'py-VideoLAN', 'soft_version': '3.0.21', 'revision': '16'}
