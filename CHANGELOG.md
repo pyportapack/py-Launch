@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4 (non rilasciata)
+## 1.4 (2026-12-14)
 
 - Etichetta dell'exe (FileDescription): `py-Launch - The Universal Python
   Launcher!`. Crediti: Daniele Lolli (UncleDan) feat. Claude Code.
