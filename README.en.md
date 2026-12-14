@@ -174,6 +174,12 @@ for example `build.bat verde_B`), each with its `.svg` and a 16–256 px `.ico`.
 Project colors: py-PortaPack `azzurro_py-PortaPack`, py-Launch `verde_O`,
 py-Software `arancio_B`, py-MultiPack `blu_S`, downloads `rosso_D`. The `<color>_<letter>_pieno` variants have a solid
 rounded-corner background in that color, with the drive in faded gray.
+HTML colors (since 1.4): `giallo` (yellow) `#FFFF00`, `magenta` `#FF00FF`,
+`ciano` (cyan) `#00FFFF`, `oro` (gold) `#FFD700`, `argento` (silver) `#C0C0C0`
+and `bronzo` (bronze) `#CD7F32`, each with its `_pieno` variant.
+`tools\make_icons.py name "#RRGGBB"` creates a new color variant (normal and
+`_pieno`, `.svg` and `.ico`) from `verde_O` with the same rule as the others
+(needs Inkscape); `tools\make_icons.py --check` checks the existing ones.
 
 The BAT:
 

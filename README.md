@@ -184,6 +184,12 @@ Cosa fa il BAT:
   `rosso_D`.
   Le varianti `<colore>_<lettera>_pieno` hanno invece lo sfondo pieno del
   colore, con angoli arrotondati, e la chiavetta in grigio sbiadito.
+- Colori HTML (dalla 1.4): `giallo` `#FFFF00`, `magenta` `#FF00FF`, `ciano`
+  `#00FFFF`, `oro` `#FFD700`, `argento` `#C0C0C0` e `bronzo` `#CD7F32`, ognuno
+  con la variante `_pieno`.
+- `tools\make_icons.py nome "#RRGGBB"` crea una nuova variante colore (normale e
+  `_pieno`, `.svg` e `.ico`) da `verde_O` con la stessa regola delle altre
+  (serve Inkscape); `tools\make_icons.py --check` controlla le esistenti.
 
 ### Test
 
