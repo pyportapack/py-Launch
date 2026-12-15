@@ -1,5 +1,13 @@
 # Changelog
 
+## Prossima versione (promemoria)
+
+- Pubblicazione dei pacchetti: nessun caricamento automatico su SourceForge.
+  Gli zip di build_custom si caricano solo a mano, dal sito del progetto
+  (Files, Add File). Deciso il 15/12/2026 per proteggere SourceForge da
+  comportamenti simili a quelli di uno spambot: molti collegamenti e
+  caricamenti ripetuti in poco tempo, che SourceForge ha bloccato.
+
 ## 1.4 (2026-12-14)
 
 - Etichetta dell'exe (FileDescription): `py-Launch - The Universal Python
