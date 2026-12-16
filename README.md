@@ -159,7 +159,7 @@ Requisiti: Windows 10 o 11 a 64 bit e Python 3.14 a 64 bit con il launcher
 ```bat
 build.bat                      :: icona predefinita  icon\default.ico
 build.bat pen                  :: icona alternativa  alternative-icons\pen.ico
-build.bat pen py-Firefox       :: crea dist\py-Firefox.exe con l'icona pen
+build.bat pen py-Firefox       :: crea py-Firefox.exe con l'icona pen
 build.bat "" py-Firefox        :: icona predefinita, exe py-Firefox.exe
 ```
 
@@ -169,7 +169,13 @@ Cosa fa il BAT:
 2. crea un ambiente virtuale `.venv-build`;
 3. installa PyInstaller;
 4. esegue i test e si ferma se falliscono;
-5. crea `dist\<nome>.exe`.
+5. crea `<nome>.exe` in `py-Launch\` della cartella del progetto.
+
+Le build stanno fuori dal repository, nella cartella del progetto
+`N:\py-PortaPack Project` (o in quella della variabile d'ambiente
+`PYPORTAPACK_PROJECT`), divisa come su SourceForge: `py-Launch\` per gli exe e
+lo zip di release, `py-Software\py-<Nome>\` per i pacchetti di
+`build_custom.bat`. Se la cartella non c'è si usa `dist\` del repository.
 
 ### Icone
 
@@ -226,7 +232,7 @@ icona nel file, 3 errore di lettura o scrittura.
 Compilazione:
 
 ```bat
-build_iconextract.bat          :: crea dist\py-IconExtract.exe
+build_iconextract.bat          :: crea py-IconExtract.exe (in py-Launch\ del progetto)
 ```
 
 ## Launcher personalizzato per un programma

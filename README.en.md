@@ -164,8 +164,14 @@ launcher, both from python.org.
 ```bat
 build.bat                      :: default icon       icon\default.ico
 build.bat pen                  :: alternative icon   alternative-icons\pen.ico
-build.bat pen py-Firefox       :: creates dist\py-Firefox.exe with the pen icon
+build.bat pen py-Firefox       :: creates py-Firefox.exe with the pen icon
 ```
+
+Builds live outside the repository, in the project folder
+`N:\py-PortaPack Project` (or the one in the `PYPORTAPACK_PROJECT` environment
+variable), laid out like SourceForge: `py-Launch\` for the exes and the release
+zip, `py-Software\py-<Name>\` for the `build_custom.bat` packages. Without it
+the repository `dist\` is used.
 
 The default icon is py-Launch's assigned color, a copy of
 `alternative-icons\verde_O`. `alternative-icons\` holds **all** the icons: the
@@ -218,7 +224,7 @@ the file, 3 read or write error.
 Build:
 
 ```bat
-build_iconextract.bat          :: creates dist\py-IconExtract.exe
+build_iconextract.bat          :: creates py-IconExtract.exe (in the project py-Launch\)
 ```
 
 ## Custom launcher for a program

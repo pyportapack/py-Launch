@@ -3,8 +3,10 @@
 
 Uso:  python tools\\package_release.py VERSIONE [EXE] [CARTELLA_OUTPUT]
 
-EXE e' py-Launch.exe (predefinito dist\\py-Launch.exe); py-IconExtract.exe
-deve trovarsi nella stessa cartella.
+EXE e' py-Launch.exe (predefinito py-Launch\\py-Launch.exe della cartella del
+progetto, N:\\py-PortaPack Project o la variabile PYPORTAPACK_PROJECT; senza
+progetto dist\\py-Launch.exe); py-IconExtract.exe deve trovarsi nella stessa
+cartella. CARTELLA_OUTPUT predefinita: quella di EXE.
 
 Il contenuto ricalca lo zip originale X-Launcher_1.5.4.zip, adattato a
 py-Launch:
@@ -33,6 +35,9 @@ import time
 import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from project_dir import output_dir  # noqa: E402
 
 SKELETON = [
     'Backups/Software_1/', 'Backups/Software_2/',
@@ -137,8 +142,9 @@ def main():
         print(__doc__)
         return 2
     version = sys.argv[1]
-    exe = sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, 'dist', 'py-Launch.exe')
-    outdir = sys.argv[3] if len(sys.argv) > 3 else os.path.join(REPO, 'dist')
+    exe = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
+        output_dir(('py-Launch',), ()), 'py-Launch.exe')
+    outdir = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(os.path.abspath(exe))
     print(build(version, exe, outdir))
     return 0
 

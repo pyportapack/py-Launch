@@ -44,7 +44,9 @@ Opzioni:
   --no-source      non crea lo zip dei sorgenti (se launcher e INI non sono
                    cambiati vale quello gia' pubblicato)
   --no-compile     non compila (prepara solo il progetto e lo zip, per i test)
-  --out DIR        cartella di uscita (predefinita dist\\custom)
+  --out DIR        cartella di uscita (predefinita py-Software\\py-<Nome> della
+                   cartella del progetto, N:\\py-PortaPack Project o la
+                   variabile PYPORTAPACK_PROJECT; senza progetto dist\\custom)
 """
 from __future__ import annotations
 
@@ -63,6 +65,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
 import pylaunch as pl  # noqa: E402
+from tools.project_dir import output_dir  # noqa: E402
 import py_iconextract as ie  # noqa: E402
 import build_app as ba  # noqa: E402
 
@@ -479,10 +482,10 @@ def compile_launcher(info, outdir):
 
 
 def build_tool_exe(tool=BUILD_APP, compile_ok=True):
-    """dist\\tools\\<tool>.exe, compilato (console) se manca o e' piu' vecchio
-    del sorgente."""
+    """py-Launch\\tools\\<tool>.exe della cartella del progetto (senza progetto
+    dist\\tools), compilato (console) se manca o e' piu' vecchio del sorgente."""
     src = os.path.join(REPO, tool + '.py')
-    outdir = os.path.join(REPO, 'dist', 'tools')
+    outdir = output_dir(('py-Launch', 'tools'), ('tools',))
     exe = os.path.join(outdir, tool + '.exe')
     if os.path.isfile(exe) and os.path.getmtime(exe) >= os.path.getmtime(src):
         return exe
@@ -758,7 +761,7 @@ def run(args):
     info = read_project(project)
     check_platform(info, program_dir)
 
-    outdir = os.path.abspath(args.out or os.path.join(REPO, 'dist', 'custom'))
+    outdir = os.path.abspath(args.out or output_dir(('py-Software', info['name']), ('custom',)))
     os.makedirs(outdir, exist_ok=True)
     exe = os.path.join(outdir, info['name'] + '.exe')
     if not args.no_compile:

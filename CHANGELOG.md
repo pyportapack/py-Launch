@@ -1,5 +1,15 @@
 # Changelog
 
+## Prossima versione
+
+- Build fuori dal repository: build.bat, build_iconextract.bat,
+  build_custom.bat e tools\package_release.py usano come predefinita la
+  cartella del progetto, `N:\py-PortaPack Project` o quella della variabile
+  d'ambiente `PYPORTAPACK_PROJECT`, divisa come su SourceForge: `py-Launch\`
+  per gli exe e lo zip di release, `py-Launch\tools\` per build_app.exe,
+  `py-Software\py-<Nome>\` per i pacchetti. Senza la cartella valgono le
+  `dist\` di prima (anche nella GitHub Action).
+
 ## 1.4 (2026-12-14)
 
 - Etichetta dell'exe (FileDescription): `py-Launch - The Universal Python

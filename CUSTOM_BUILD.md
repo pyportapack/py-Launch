@@ -194,8 +194,10 @@ Il BAT:
    La bozza parte dall'INI predefinito di X-Launcher, con le opzioni degli INI
    winPenPack dei programmi: `Java=false`, `Debug=false`,
    `HideShellWindow=false`, `MultipleIstances=false`, `ShowSplash=false`.
-2. compila `dist\custom\py-Zen.exe` e copia accanto `py-Zen.ini`;
-3. crea in `dist\custom` i due zip, come wPP:
+2. compila `py-Zen.exe` in `py-Software\py-Zen\` della cartella del progetto
+   (`N:\py-PortaPack Project` o la variabile `PYPORTAPACK_PROJECT`; senza
+   progetto `dist\custom`) e copia accanto `py-Zen.ini`;
+3. crea nella stessa cartella i due zip, come wPP:
    - la distribuzione `py-Zen_<versione>_win64_rev1_launcher.zip`
      (`…_rev1.zip` se include il programma);
    - i sorgenti `py-Zen_launcher_<versione py-Launch>_rev1.source.zip`
@@ -307,7 +309,7 @@ una cartella per programma (vedi sotto).
 | `--no-bin` | non include il programma anche se `build.ini` dice `WithBin=true` |
 | `--no-zip` | crea solo exe e INI |
 | `--no-source` | non crea lo zip dei sorgenti |
-| `--out DIR` | cartella di uscita (predefinita `dist\custom`) |
+| `--out DIR` | cartella di uscita (predefinita `py-Software\py-<Nome>` della cartella del progetto; senza progetto `dist\custom`) |
 
 ## Dove tenere i progetti
 
