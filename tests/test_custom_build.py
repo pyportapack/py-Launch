@@ -141,7 +141,55 @@ class TestProject(unittest.TestCase):
         # --no-compile: l'exe del launcher e' simulato
         name = 'py-' + (extra[extra.index('--name') + 1] if '--name' in extra else 'TestApp')
         write(os.path.join(self.out, name + '.exe'), b'MZ finto')
-        return quiet(cb.main, [target, '--projects', self.projects, '--out', self.out, '--no-compile'] + list(extra))
+        keep = [] if '--clean' in extra else ['--keep']  # --clean: solo nei test della pulizia
+        extra = [e for e in extra if e != '--clean']
+        return quiet(cb.main, [target, '--projects', self.projects, '--out', self.out, '--no-compile'] + keep + extra)
+
+    def test_clean_after_zip(self):
+        removed = []
+        orig = cb.recycle
+        cb.recycle = lambda p: (removed.append(os.path.basename(p)), os.remove(p))
+        try:
+            self.build(self.exe)  # progetto e zip rev1 (con --keep)
+            old = sorted(os.listdir(self.out))
+            ini = os.path.join(self.projects, 'py-TestApp', 'py-TestApp.ini')
+            pl.IniWrite(ini, 'Version', 'Ini Revision', '2')
+            work = os.path.join(REPO, 'build', 'custom', 'py-TestApp')
+            os.makedirs(work, exist_ok=True)
+            write(os.path.join(self.out, 'altro_programma.zip'))
+            self.assertEqual(self.build(os.path.join(self.projects, 'py-TestApp'), '--clean'), 0)
+        finally:
+            cb.recycle = orig
+        left = sorted(os.listdir(self.out))
+        self.assertEqual(len(self.zips(False)), 2)  # il nuovo pacchetto e altro_programma.zip
+        self.assertTrue(any('_rev2_launcher.zip' in f for f in left))
+        self.assertTrue(any(f.endswith('_rev2.source.zip') for f in left))
+        self.assertIn('altro_programma.zip', left)  # zip di altri programmi: non toccati
+        for f in old:  # exe, INI e zip della rev1
+            self.assertNotIn(f, left)
+            self.assertIn(f, removed)
+        self.assertFalse(os.path.isdir(work))
+
+    def test_clean_keeps_last_source_without_new_one(self):
+        orig = cb.recycle
+        cb.recycle = os.remove
+        try:
+            self.build(self.exe)
+            ini = os.path.join(self.projects, 'py-TestApp', 'py-TestApp.ini')
+            pl.IniWrite(ini, 'Version', 'Ini Revision', '2')
+            self.assertEqual(self.build(os.path.join(self.projects, 'py-TestApp'), '--clean', '--no-source'), 0)
+        finally:
+            cb.recycle = orig
+        self.assertTrue(self.dist_zip().endswith('_rev2_launcher.zip'))
+        self.assertTrue(self.source_zip().endswith('_rev1.source.zip'))  # ancora valido
+        self.assertFalse([f for f in os.listdir(self.out) if not f.endswith('.zip')])
+
+    def test_no_zip_keeps_exe_and_ini(self):
+        self.assertEqual(self.build(self.exe, '--clean', '--no-zip'), 0)
+        self.assertEqual(sorted(os.listdir(self.out)), ['py-TestApp.exe', 'py-TestApp.ini'])
+
+    def test_recycle_missing_path(self):
+        cb.recycle(os.path.join(self.d, 'manca'))  # nessun errore
 
     def test_create_project(self):
         self.assertEqual(self.build(self.exe), 0)

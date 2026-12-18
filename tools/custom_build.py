@@ -23,7 +23,9 @@ progetto ricompila soltanto.
 Crea due zip, come wPP: la distribuzione (launcher, INI, User, ReadMe e Bin
 con il programma o con un txt di istruzioni) e i sorgenti (*.source.zip:
 progetto e sorgenti di py-Launch per ricompilare; icona e splash solo se
-liberi, FreeGraphics=true in build.ini).
+liberi, FreeGraphics=true in build.ini). Creati gli zip, nella cartella di
+uscita restano solo i pacchetti finali: exe, INI e zip precedenti dello
+stesso programma vanno nel Cestino (salvo --keep).
 
 Opzioni:
   --name NOME      AppName (predefinito: la cartella sotto Bin, altrimenti la
@@ -44,6 +46,8 @@ Opzioni:
   --no-source      non crea lo zip dei sorgenti (se launcher e INI non sono
                    cambiati vale quello gia' pubblicato)
   --no-compile     non compila (prepara solo il progetto e lo zip, per i test)
+  --keep           dopo gli zip lascia exe, INI, cartella di lavoro e zip
+                   precedenti (per provare l'exe direttamente)
   --out DIR        cartella di uscita (predefinita py-Software\\py-<Nome> della
                    cartella del progetto, N:\\py-PortaPack Project o la
                    variabile PYPORTAPACK_PROJECT; senza progetto dist\\custom)
@@ -753,6 +757,53 @@ def make_source_zip(info, outdir, today):
     return path
 
 
+# --- Pulizia dopo gli zip ------------------------------------------------------
+
+def recycle(path):
+    """Manda file o cartella nel Cestino (Windows); altrove li cancella."""
+    if not os.path.exists(path):
+        return
+    if sys.platform == 'win32':
+        class SHFILEOPSTRUCTW(ctypes.Structure):
+            _fields_ = [('hwnd', wt.HWND), ('wFunc', wt.UINT), ('pFrom', wt.LPCWSTR), ('pTo', wt.LPCWSTR),
+                        ('fFlags', ctypes.c_ushort), ('fAnyOperationsAborted', wt.BOOL),
+                        ('hNameMappings', ctypes.c_void_p), ('lpszProgressTitle', wt.LPCWSTR)]
+        # FO_DELETE, FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI
+        op = SHFILEOPSTRUCTW(None, 3, os.path.abspath(path) + '\0', None, 0x40 | 0x10 | 0x4 | 0x400, False, None, None)
+        if ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op)) == 0 and not os.path.exists(path):
+            return
+    if os.path.isdir(path):
+        shutil.rmtree(path)
+    else:
+        os.remove(path)
+
+
+def clean_after_zip(info, outdir, keep):
+    """Dopo gli zip riusciti restano solo i pacchetti finali: via exe e INI del
+    launcher, la cartella di lavoro di PyInstaller e gli zip di versioni o
+    revisioni precedenti (nel Cestino). keep: nomi degli zip appena creati;
+    senza un nuovo .source.zip i sorgenti precedenti restano validi."""
+    removed = []
+    for f in (info['name'] + '.exe', info['name'] + '.ini'):
+        p = os.path.join(outdir, f)
+        if os.path.isfile(p):
+            recycle(p)
+            removed.append(f)
+    new_source = any(k.endswith('.source.zip') for k in keep)
+    for f in sorted(os.listdir(outdir)):
+        if not (f.startswith(info['name'] + '_') and f.endswith('.zip')) or f in keep:
+            continue
+        if f.endswith('.source.zip') and not new_source:
+            continue
+        recycle(os.path.join(outdir, f))
+        removed.append(f)
+    work = os.path.join(REPO, 'build', 'custom', info['name'])
+    if os.path.isdir(work):
+        shutil.rmtree(work, ignore_errors=True)
+    for f in removed:
+        print('Tolto (Cestino): "%s"' % os.path.join(outdir, f))
+
+
 # --- Principale ---------------------------------------------------------------
 
 def run(args):
@@ -793,9 +844,13 @@ def run(args):
                 raise BuildError('Cartella --lib non trovata: "%s".' % lib_dir)
             if lib_dir:
                 print('Lib: "%s" -> Lib\\%s\\' % (lib_dir, info['app']))
-        print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today, tool, lib_dir))
+        made = [make_zip(info, exe, outdir, with_bin, program_dir, today, tool, lib_dir)]
+        print('Zip: "%s"' % made[0])
         if not args.no_source:
-            print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
+            made.append(make_source_zip(info, outdir, today))
+            print('Sorgenti: "%s"' % made[1])
+        if not args.keep:
+            clean_after_zip(info, outdir, [os.path.basename(m) for m in made])
     return 0
 
 
@@ -814,6 +869,7 @@ def parse(argv):
     p.add_argument('--no-zip', action='store_true')
     p.add_argument('--no-source', action='store_true')
     p.add_argument('--no-compile', action='store_true')
+    p.add_argument('--keep', action='store_true')
     p.add_argument('--out')
     return p.parse_args(argv)
 

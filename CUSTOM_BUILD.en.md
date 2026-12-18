@@ -199,7 +199,11 @@ The BAT:
    - the distribution `py-Zen_<version>_win64_rev1_launcher.zip`
      (`…_rev1.zip` if it includes the program);
    - the source `py-Zen_launcher_<py-Launch version>_rev1.source.zip`
-     (see step 5).
+     (see step 5);
+4. cleans up: only the two zips stay in the folder. The launcher exe and INI
+   and the zips of previous versions or revisions of py-Zen go to the Recycle
+   Bin (without a new source zip the last one stays); the PyInstaller work
+   folder is deleted. To try the exe directly use `--keep`.
 
 If the project already exists it is not touched: the BAT only recompiles.
 
@@ -309,6 +313,7 @@ per program (see below).
 | `--with-bin` | include the program in the zip (and, on creation, remember it in `build.ini`) |
 | `--no-bin` | do not include the program even if `build.ini` says `WithBin=true` |
 | `--no-zip` | create exe and INI only |
+| `--keep` | after the zips, keep exe, INI, work folder and previous zips |
 | `--no-source` | do not create the source zip |
 | `--out DIR` | output folder (default `py-Software\py-<Name>` of the project folder; without it `dist\custom`) |
 
