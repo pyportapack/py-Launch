@@ -2,6 +2,12 @@
 
 ## Prossima versione
 
+- build_custom: creati gli zip, nella cartella di uscita restano solo i
+  pacchetti finali. Exe e INI del launcher e gli zip di versioni o revisioni
+  precedenti dello stesso programma vanno nel Cestino; la cartella di lavoro
+  di PyInstaller (`build\custom\py-<Nome>`) viene cancellata. Senza un nuovo
+  zip dei sorgenti (`--no-source`) l'ultimo resta. `--keep` lascia tutto;
+  con `--no-zip` restano exe e INI.
 - build_custom: un progetto può avere la cartella `BinReadMe\` con i txt di
   istruzioni propri del programma (come scaricarlo e completare
   l'installazione); nello zip senza programma vanno in `Bin\<Nome>\` al posto
