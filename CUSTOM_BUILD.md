@@ -217,6 +217,9 @@ d'ambiente, file da sistemare, ecc. Poi:
   - `graphics\x-splash.jpg`: splash del programma (altrimenti quello standard);
   - `files\x-default`: file copiato nella cartella temporanea all'avvio;
   - `ReadMe\…`: note da aggiungere allo zip (per esempio `software_info_it.txt`).
+  - `BinReadMe\…`: txt con le istruzioni proprie del programma (come
+    scaricarlo e completare l'installazione), messi in `Bin\<Nome>\` dello
+    zip senza programma al posto di `py-PortaPack_Bin_readme.txt`.
 
 Per ricompilare basta indicare la cartella progetto:
 
@@ -229,7 +232,8 @@ build_custom.bat ..\py-Software\py-Zen\
 Lo zip contiene **solo il launcher** per impostazione predefinita (nome che
 finisce con `_launcher.zip`). In `Bin\<Nome>\` c'è solo il file fisso
 `py-PortaPack_Bin_readme.txt`, che spiega di copiare lì il programma; il percorso
-esatto dell'exe è in `ReadMe\release.txt`.
+esatto dell'exe è in `ReadMe\release.txt`. Se il progetto ha una cartella `BinReadMe\`,
+al suo posto ci sono i txt di quella cartella.
 
 Con `--with-bin` lo zip include anche il programma, come i pacchetti
 winPenPack:

@@ -203,6 +203,19 @@ class TestProject(unittest.TestCase):
         self.assertIn('Bin\\TestApp\\', release)
         self.assertIn('Bin\\TestApp\\sub\\app.exe', release)  # percorso esatto dell'exe
 
+    def test_project_bin_readme(self):
+        # BinReadMe\ del progetto: istruzioni proprie in Bin al posto del txt fisso
+        self.build(self.exe)
+        own = os.path.join(self.projects, 'py-TestApp', 'BinReadMe')
+        os.makedirs(own)
+        write(os.path.join(own, 'py-TestApp_istruzioni.txt'), b'istruzioni')
+        self.clear_out()
+        self.assertEqual(self.build(os.path.join(self.projects, 'py-TestApp')), 0)
+        z = zipfile.ZipFile(self.dist_zip())
+        self.assertEqual([n for n in z.namelist() if n.startswith('Bin/TestApp/') and not n.endswith('/')],
+                         ['Bin/TestApp/py-TestApp_istruzioni.txt'])
+        self.assertEqual(z.read('Bin/TestApp/py-TestApp_istruzioni.txt'), b'istruzioni')
+
     def test_lib_next_to_bin(self):
         lib = os.path.join(self.d, 'Root', 'Lib', 'TestApp', 'dll')
         os.makedirs(lib)

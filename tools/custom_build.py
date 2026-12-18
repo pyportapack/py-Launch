@@ -402,6 +402,7 @@ def read_project(project):
         'splash': os.path.join(project, 'graphics', 'x-splash.jpg'),
         'xdefault': os.path.join(project, 'files', 'x-default'),
         'readme': os.path.join(project, 'ReadMe'),
+        'bin_readme': os.path.join(project, 'BinReadMe'),
     }
     build_ini = os.path.join(project, BUILD_INI)
     flag = lambda k: pl.IniRead(build_ini, 'Build', k, 'false').strip().lower() == 'true'  # noqa: E731
@@ -637,7 +638,15 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None, lib
     else:
         dirs.append('Bin/%s/' % app)
         if not tool_exe:
-            entries.append(('Bin/%s/%s' % (app, BIN_README), os.path.join(REPO, 'templates', 'bin_readme.txt')))
+            # BinReadMe\ del progetto: istruzioni proprie del programma al posto del txt fisso
+            own = []
+            if os.path.isdir(info.get('bin_readme', '')):
+                own = [f for f in sorted(os.listdir(info['bin_readme']))
+                       if os.path.isfile(os.path.join(info['bin_readme'], f))]
+            for f in own:
+                entries.append(('Bin/%s/%s' % (app, f), os.path.join(info['bin_readme'], f)))
+            if not own:
+                entries.append(('Bin/%s/%s' % (app, BIN_README), os.path.join(REPO, 'templates', 'bin_readme.txt')))
     if os.path.isdir(info['readme']):
         for f in sorted(os.listdir(info['readme'])):
             p = os.path.join(info['readme'], f)
