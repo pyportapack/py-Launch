@@ -1,5 +1,14 @@
 # Changelog
 
+## Prossima versione
+
+- build_custom: un progetto può avere la cartella `BinReadMe\` con i txt di
+  istruzioni propri del programma (come scaricarlo e completare
+  l'installazione); nello zip senza programma vanno in `Bin\<Nome>\` al posto
+  di `py-PortaPack_Bin_readme.txt`.
+- `py-PortaPack_Bin_readme.txt`: corretto il percorso `ReadMe\release.txt`,
+  che mostrava un carattere di controllo al posto di `\r`.
+
 ## 1.4.1 (2026-12-18)
 
 - Build fuori dal repository: build.bat, build_iconextract.bat,

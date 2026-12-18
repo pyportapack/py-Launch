@@ -215,6 +215,9 @@ variables, files to fix, etc. Then:
   - `graphics\x-splash.jpg`: the program's splash (otherwise the standard one);
   - `files\x-default`: file copied to the temporary folder at startup;
   - `ReadMe\…`: notes added to the zip (for example `software_info_en.txt`).
+  - `BinReadMe\…`: txt files with the program's own instructions (how to
+    download it and complete the setup), put in `Bin\<Name>\` of the zip
+    without the program instead of `py-PortaPack_Bin_readme.txt`.
 
 To rebuild, pass the project folder:
 
@@ -227,7 +230,8 @@ build_custom.bat ..\py-Software\py-Zen\
 By default the zip contains **the launcher only** (name ending in
 `_launcher.zip`). `Bin\<Name>\` only holds the fixed file
 `py-PortaPack_Bin_readme.txt`, which says to copy the program there; the exact
-path of the exe is in `ReadMe\release.txt`.
+path of the exe is in `ReadMe\release.txt`. If the project has a `BinReadMe\`
+folder, its txt files are there instead.
 
 With `--with-bin` the zip also contains the program, like the winPenPack
 packages:
