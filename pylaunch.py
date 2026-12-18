@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ------------------------------------------------------------------------------
 #
-#                py-Launch 1.4 - The Universal Python Launcher! (py-PortaPack)
+#                py-Launch 1.4.1 - The Universal Python Launcher! (py-PortaPack)
 #
 # ------------------------------------------------------------------------------
 #
@@ -54,7 +54,7 @@ import threading
 import time
 from ctypes import wintypes as wt
 
-PY_LAUNCH_VERSION = '1.4'
+PY_LAUNCH_VERSION = '1.4.1'
 ORIGINAL_VERSION = '1.5.4'  # X-Launcher clonato
 AUTOIT_VERSION = '3.2.12.1'
 

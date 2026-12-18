@@ -1,6 +1,6 @@
 # Changelog
 
-## Prossima versione
+## 1.4.1 (2026-12-18)
 
 - Build fuori dal repository: build.bat, build_iconextract.bat,
   build_custom.bat e tools\package_release.py usano come predefinita la
@@ -9,6 +9,8 @@
   per gli exe e lo zip di release, `py-Launch\tools\` per build_app.exe,
   `py-Software\py-<Nome>\` per i pacchetti. Senza la cartella valgono le
   `dist\` di prima (anche nella GitHub Action).
+- Documentazione, codice colori dei progetti: py-MultiPack ora ha l'icona
+  `rosso_D` e Download `blu_S` (prima il contrario).
 
 ## 1.4 (2026-12-14)
 
