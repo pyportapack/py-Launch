@@ -1,4 +1,4 @@
-# py-Launch 1.4
+# py-Launch 1.4.1
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
@@ -8,8 +8,8 @@
     <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-PortaPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/azzurro_py-PortaPack.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>la suite portabile e il suo menu, clone Python del menu di winPenPack<br><i>the portable suite and its menu, a Python clone of the winPenPack menu</i></td>
     <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-Launch"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/verde_O.svg" width="80" alt="py-Launch"><br><b>py-Launch</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
     <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-Software"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
-    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-MultiPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/blu_S.svg" width="80" alt="py-MultiPack"><br><b>py-MultiPack</b></a><br>avvia insieme più suite, con o senza unità virtuali<br><i>starts several suites together, with or without virtual drives</i></td>
-    <td align="center" valign="top" width="20%"><a href="https://sourceforge.net/projects/py-portapack/files/"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/rosso_D.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-MultiPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/rosso_D.svg" width="80" alt="py-MultiPack"><br><b>py-MultiPack</b></a><br>avvia insieme più suite, con o senza unità virtuali<br><i>starts several suites together, with or without virtual drives</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://sourceforge.net/projects/py-portapack/files/"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/blu_S.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
   </tr>
 </table>
 
@@ -159,7 +159,7 @@ Requisiti: Windows 10 o 11 a 64 bit e Python 3.14 a 64 bit con il launcher
 ```bat
 build.bat                      :: icona predefinita  icon\default.ico
 build.bat pen                  :: icona alternativa  alternative-icons\pen.ico
-build.bat pen py-Firefox       :: crea dist\py-Firefox.exe con l'icona pen
+build.bat pen py-Firefox       :: crea py-Firefox.exe con l'icona pen
 build.bat "" py-Firefox        :: icona predefinita, exe py-Firefox.exe
 ```
 
@@ -169,7 +169,13 @@ Cosa fa il BAT:
 2. crea un ambiente virtuale `.venv-build`;
 3. installa PyInstaller;
 4. esegue i test e si ferma se falliscono;
-5. crea `dist\<nome>.exe`.
+5. crea `<nome>.exe` in `py-Launch\` della cartella del progetto.
+
+Le build stanno fuori dal repository, nella cartella del progetto
+`N:\py-PortaPack Project` (o in quella della variabile d'ambiente
+`PYPORTAPACK_PROJECT`), divisa come su SourceForge: `py-Launch\` per gli exe e
+lo zip di release, `py-Software\py-<Nome>\` per i pacchetti di
+`build_custom.bat`. Se la cartella non c'è si usa `dist\` del repository.
 
 ### Icone
 
@@ -182,8 +188,8 @@ Cosa fa il BAT:
   varianti colore (`<colore>_<lettera>`, per esempio `build.bat verde_B`),
   ognuna con il suo `.svg` e il `.ico` da 16 a 256 px.
 - Colori dei progetti: py-PortaPack `azzurro_py-PortaPack`, py-Launch
-  `verde_O`, py-Software `arancio_B`, py-MultiPack `blu_S`, download
-  `rosso_D`.
+  `verde_O`, py-Software `arancio_B`, py-MultiPack `rosso_D`, download
+  `blu_S`.
   Le varianti `<colore>_<lettera>_pieno` hanno invece lo sfondo pieno del
   colore, con angoli arrotondati, e la chiavetta in grigio sbiadito.
 - Colori HTML (dalla 1.4): `giallo` `#FFFF00`, `magenta` `#FF00FF`, `ciano`
@@ -226,7 +232,7 @@ icona nel file, 3 errore di lettura o scrittura.
 Compilazione:
 
 ```bat
-build_iconextract.bat          :: crea dist\py-IconExtract.exe
+build_iconextract.bat          :: crea py-IconExtract.exe (in py-Launch\ del progetto)
 ```
 
 ## Launcher personalizzato per un programma
