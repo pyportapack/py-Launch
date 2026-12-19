@@ -2,6 +2,10 @@
 
 ## Prossima versione
 
+- build_app, `Extract=mozilla` (py-Firefox, py-Thunderbird): l'installer non
+  viene più avviato. Con `/ExtractDir` l'installer di Firefox 162.0.1 non
+  estraeva ma installava Firefox in `C:\Program Files`; ora i file di `core`
+  li estrae 7-Zip (lo stesso `7zr.exe` verificato di `Extract=7z`).
 - build_custom: creati gli zip, nella cartella di uscita restano solo i
   pacchetti finali. Exe e INI del launcher e gli zip di versioni o revisioni
   precedenti dello stesso programma vanno nel Cestino; la cartella di lavoro
