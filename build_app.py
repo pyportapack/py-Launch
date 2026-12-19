@@ -26,7 +26,7 @@ Chiavi:
   Signer          firmatario Authenticode atteso dell'installer
   Sha256          hash SHA-256 atteso del file scaricato
                   (almeno uno tra Signer e Sha256)
-  Extract         mozilla  installer Mozilla (/ExtractDir), cartella core
+  Extract         mozilla  installer Mozilla (7-Zip, senza avviarlo), cartella core
                   inno     installer Inno Setup (innoextract), cartella app
                   zip      archivio zip; se tutto sta in una cartella, quella
                   7z       archivio 7z (7zr.exe di 7-Zip), come zip
@@ -55,7 +55,7 @@ Opzioni:
   --url URL          scarica da questo indirizzo invece di quello della ricetta
   --installer FILE   usa un file gia' scaricato
   --innoextract EXE  usa questo innoextract.exe (Extract=inno)
-  --sevenzip EXE     usa questo 7zr.exe o 7z.exe (Extract=7z)
+  --sevenzip EXE     usa questo 7zr.exe o 7z.exe (Extract=7z e mozilla)
   --innounp EXE      usa questo innounp.exe (Extract=innounp)
   --force            riscarica anche se la versione e' gia' presente
   --no-pause         in caso di errore non attende Invio
@@ -346,14 +346,11 @@ def download(url, path):
 # --- Moduli di estrazione: (file scaricato, cartella di lavoro, opzioni) -> cartella
 
 def extract_mozilla(installer, workdir, recipe, opts):
-    """Installer Mozilla: /ExtractDir estrae senza installare; i file sono in core."""
-    print('Estraggo i file del programma...')
-    try:
-        code = subprocess.run([installer, '/ExtractDir=' + workdir]).returncode
-    except OSError as e:
-        raise BuildError(4, 'avvio dell\'installer non riuscito: %s' % e)
-    if code != 0:
-        raise BuildError(4, 'estrazione non riuscita (codice %s)' % code)
+    """Installer Mozilla: e' un autoestraente 7z, 7-Zip ne estrae i file (in
+    core) senza avviarlo. Fino alla 1.4.1 si avviava con /ExtractDir, ma
+    l'installer di Firefox 162.0.1 lo ignora e installa in Program Files:
+    l'installer non va mai eseguito."""
+    extract_7z(installer, workdir, recipe, opts)
     return pick(workdir, recipe, 'core')
 
 

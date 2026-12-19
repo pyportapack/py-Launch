@@ -181,6 +181,24 @@ class TestBuildApp(unittest.TestCase):
         self.assertEqual(self.run_app(recipe, '--installer', archive, '--force',
                                       '--sevenzip', os.path.join(self.d, 'manca.exe')), 1)
 
+    @unittest.skipUnless(os.path.isfile(SEVENZIP), '7-Zip non installato')
+    def test_mozilla_extracted_not_run(self):
+        """Extract=mozilla: 7-Zip estrae core dall'installer, che non viene
+        avviato (Firefox 162.0.1 con /ExtractDir installava in Program Files)."""
+        src = os.path.join(self.d, 'src')
+        write(os.path.join(src, 'core', 'firefox.exe'), 'f')
+        write(os.path.join(src, 'setup.exe'), 's')
+        archive = os.path.join(self.d, 'Firefox Setup 1.0.7z')
+        import subprocess
+        subprocess.run([SEVENZIP, 'a', '-bso0', archive, os.path.join(src, '*')], check=True)
+        installer = os.path.join(self.d, 'Firefox Setup 1.0.exe')
+        os.replace(archive, installer)          # non eseguibile: avviarlo darebbe errore
+        recipe = ('[Download]\nVersion=1.0\nUrl=%s\nSha256=%s\nExtract=mozilla\nExe=firefox.exe\n'
+                  % (NO_URL, sha(installer)))
+        self.assertEqual(self.run_app(recipe, '--installer', installer, '--sevenzip', SEVENZIP), 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.dest, 'firefox.exe')))
+        self.assertFalse(os.path.exists(os.path.join(self.dest, 'setup.exe')))
+
     def test_innounp(self):
         tool = os.path.join(self.d, 'innounp.bat')
         write(tool, '@"%s" "%s" %%*\r\n' % (sys.executable, os.path.join(HERE, 'fake_innounp.py')))
