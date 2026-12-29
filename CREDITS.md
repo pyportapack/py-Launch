@@ -1,9 +1,9 @@
 # Crediti / Credits
 
-py-Launch, il launcher di py-PortaPack, è un clone Python "vibe coded" di
+py-Launch, il launcher di py-PortaPack, nasce come clone Python "vibe coded" di
 **X-Launcher 1.5.4**. Il merito del progetto originale va a queste persone.
 
-py-Launch, the py-PortaPack launcher, is a "vibe coded" Python clone of
+py-Launch, the py-PortaPack launcher, started as a "vibe coded" Python clone of
 **X-Launcher 1.5.4**.
 The credit for the original project goes to these people.
 

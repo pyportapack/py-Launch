@@ -3,9 +3,11 @@
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
 
+<p align="center"><a href="https://pyportapack.github.io/"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/viola_pack.svg" width="96" alt="Sito di py-PortaPack"><br><b>pyportapack.github.io</b></a><br>il sito: i pack, i programmi e i download<br><i>the website: packs, programs and downloads</i></p>
+
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-PortaPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/azzurro_py-PortaPack.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>la suite portabile e il suo menu, clone Python del menu di winPenPack<br><i>the portable suite and its menu, a Python clone of the winPenPack menu</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-PortaPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/azzurro_py-PortaPack.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>la suite portabile e il suo menu, nato come clone Python del menu di winPenPack<br><i>the portable suite and its menu, which started as a Python clone of the winPenPack menu</i></td>
     <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-Launch"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/verde_O.svg" width="80" alt="py-Launch"><br><b>py-Launch</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
     <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-Software"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
     <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-MultiPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/rosso_D.svg" width="80" alt="py-MultiPack"><br><b>py-MultiPack</b></a><br>avvia insieme più suite, con o senza unità virtuali<br><i>starts several suites together, with or without virtual drives</i></td>
@@ -15,34 +17,33 @@
 
 Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
 lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
-sono compilati con py-Launch, clone Python di X-Launcher 1.5.4;
-py-PortaPack Menu, clone Python del menu di winPenPack, li raccoglie e li avvia;
+sono compilati con py-Launch, nato come clone Python di X-Launcher 1.5.4;
+py-PortaPack Menu, nato come clone Python del menu di winPenPack, li raccoglie e
+li avvia;
 py-MultiPack avvia insieme più suite tenute una accanto all'altra.
 
 *Each program starts from its own folder, even on a USB stick, and keeps its
 settings, profile and data there, without installation. The `py-<Name>.exe`
-launchers are built with py-Launch, a Python clone of X-Launcher 1.5.4;
-py-PortaPack Menu, a Python clone of the winPenPack menu, gathers and starts
-them; py-MultiPack starts several side-by-side suites together.*
+launchers are built with py-Launch, which started as a Python clone of X-Launcher
+1.5.4; py-PortaPack Menu, which started as a Python clone of the winPenPack
+menu, gathers and starts them; py-MultiPack starts several side-by-side suites together.*
 
-Sito / *Site*: https://pyportapack.github.io/
-
-> py-Launch e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
-> menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
+> py-Launch e py-PortaPack nascono come cloni Python indipendenti di X-Launcher e
+> del menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
 > [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
 > Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
 > ufficiali di winPenPack. Di Daniele Lolli (UncleDan) feat. Claude Code,
 > verificato con test automatici.
 >
-> *py-Launch and py-PortaPack are independent Python clones of X-Launcher and
-> of the winPenPack menu (winPenPack Net Menu), based on the work of the
+> *py-Launch and py-PortaPack started as independent Python clones of X-Launcher
+> and of the winPenPack menu (winPenPack Net Menu), based on the work of the
 > winPenPack project. They are not official winPenPack products. By Daniele
 > Lolli (UncleDan) feat. Claude Code, checked with automated tests.*
 
 ---
 
 **py-Launch** — *Portable application execution & environment wrapper.*
-The py-PortaPack launcher, a Python clone of X-Launcher 1.5.4 (*The Universal
+The py-PortaPack launcher, which started as a Python clone of X-Launcher 1.5.4 (*The Universal
 Launcher!*). · [Versione italiana](README.md)
 
 > **New name**: up to 1.2.2 the project was called py-Launcher. From 1.3 the
@@ -253,5 +254,5 @@ py-Launch is released under the **GNU General Public License v2**
 original project goes to its authors: see [CREDITS.md](CREDITS.md).
 
 "winPenPack" and "X-Launcher" are trademarks of their respective owners.
-py-Launch is an independent clone and is not affiliated with the winPenPack
+py-Launch started as an independent clone and is not affiliated with the winPenPack
 project.
