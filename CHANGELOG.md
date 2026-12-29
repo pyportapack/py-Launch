@@ -2,6 +2,9 @@
 
 ## Prossima versione
 
+- Icone alternative: nuovo colore `petrolio`, con `petrolio_pieno`, per py-LAMP.
+- `tools\make_icons.py`: la variabile d'ambiente `PY_INKSCAPE` indica un
+  Inkscape diverso da quello installato, per esempio portatile.
 - build_app, `Extract=mozilla` (py-Firefox, py-Thunderbird): l'installer non
   viene più avviato. Con `/ExtractDir` l'installer di Firefox 162.0.1 non
   estraeva ma installava Firefox in `C:\Program Files`; ora i file di `core`

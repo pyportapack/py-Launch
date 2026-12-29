@@ -11,7 +11,8 @@ Per ogni colore crea NOME.svg/.ico (chiavetta del colore) e NOME_pieno.svg/.ico
 verde_O.svg e verde_O_pieno.svg. Le altre tinte della chiavetta si ricavano dal
 colore come in tutte le icone esistenti: stessa tinta e saturazione (HLS), la
 luminosita' moltiplicata (toni scuri) o avvicinata al bianco (toni chiari).
-I .ico hanno 16, 24, 32, 48, 64, 128 e 256 px in PNG, resi con Inkscape.
+I .ico hanno 16, 24, 32, 48, 64, 128 e 256 px in PNG, resi con Inkscape
+(quello installato, o l'inkscape.com indicato dalla variabile PY_INKSCAPE).
 """
 from __future__ import annotations
 
@@ -27,7 +28,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICONS = os.path.join(REPO, 'alternative-icons')
 TEMPLATE = 'verde_O'
 SIZES = (16, 24, 32, 48, 64, 128, 256)
-INKSCAPE = r'C:\Program Files\Inkscape\bin\inkscape.com'
+# PY_INKSCAPE: un altro inkscape.com, per esempio quello di py-Inkscape
+INKSCAPE = os.environ.get('PY_INKSCAPE') or r'C:\Program Files\Inkscape\bin\inkscape.com'
 
 # tinte di verde_O.svg -> come si ricavano dal colore: ('dark', fattore di L)
 # oppure ('light', frazione di avvicinamento al bianco)
